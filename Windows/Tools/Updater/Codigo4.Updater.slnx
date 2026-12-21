@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Codigo4.Launcher/Codigo4.Launcher.csproj" />
+    <Project Path="src/Codigo4.ReleaseTool/Codigo4.ReleaseTool.csproj" />
+    <Project Path="src/Codigo4.Updater.Core/Codigo4.Updater.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Codigo4.Updater.Tests/Codigo4.Updater.Tests.csproj" />
+  </Folder>
+</Solution>
