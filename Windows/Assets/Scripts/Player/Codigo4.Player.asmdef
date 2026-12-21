@@ -1,0 +1,19 @@
+{
+    "name": "Codigo4.Player",
+    "rootNamespace": "Codigo4.Player",
+    "references": [
+        "Codigo4.Core",
+        "Codigo4.Input",
+        "Unity.InputSystem",
+        "Unity.Cinemachine"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

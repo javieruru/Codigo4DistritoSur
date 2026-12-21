@@ -2,9 +2,11 @@
     "name": "Codigo4.Tests.EditMode",
     "rootNamespace": "Codigo4.Tests",
     "references": [
+        "Codigo4.Core",
         "Codigo4.Distribution",
         "Codigo4.UI",
         "Codigo4.Input",
+        "Codigo4.Player",
         "Codigo4.Editor",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",

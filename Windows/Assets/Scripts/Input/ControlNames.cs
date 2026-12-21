@@ -31,6 +31,7 @@ namespace Codigo4.Input
             public const string Objectives = "Objectives";       // Tab
             public const string OrderWheel = "OrderWheel";       // Q (órdenes a los compañeros)
             public const string Challenge = "Challenge";         // F (voz de alto)
+            public const string Pause = "Pause";                 // Esc (el prompt no fija tecla para pausar: elección provisoria)
         }
 
         /// <summary>Patrullero y camioneta.</summary>
@@ -51,6 +52,7 @@ namespace Codigo4.Input
             public const string Radio = "Radio";                 // T
             public const string Objectives = "Objectives";       // Tab
             public const string OrderWheel = "OrderWheel";       // Q
+            public const string Pause = "Pause";                 // Esc
         }
 
         /// <summary>Interfaz: nombres compatibles con el InputSystemUIInputModule.</summary>

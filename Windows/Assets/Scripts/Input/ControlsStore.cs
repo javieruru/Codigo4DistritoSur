@@ -13,7 +13,13 @@ namespace Codigo4.Input
     {
         public const string FileName = "controls.json";
 
-        public static string DefaultPath => Path.Combine(Application.persistentDataPath, FileName);
+        /// <summary>Solo para pruebas: apunta a otro archivo para no leer ni pisar las teclas del jugador real.</summary>
+        public static string PathOverride { get; set; }
+
+        public static string DefaultPath => PathOverride ?? Path.Combine(Application.persistentDataPath, FileName);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => PathOverride = null;
 
         /// <summary>Copia propia del asset: reasignar teclas nunca modifica el asset del proyecto.</summary>
         public static InputActionAsset LoadDefaultAsset()

@@ -38,7 +38,12 @@ namespace Codigo4.Editor
 
             ControlsAssetBuilder.EnsureAsset();
             CreateBootstrapScene();
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootstrapScenePath, true) };
+            ComisariaBuilder.EnsureAll();
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(BootstrapScenePath, true),
+                new EditorBuildSettingsScene(ComisariaBuilder.ScenePath, true),
+            };
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[Código 4] Proyecto preparado. Versión {PlayerSettings.bundleVersion}. Escena inicial: {BootstrapScenePath}.");

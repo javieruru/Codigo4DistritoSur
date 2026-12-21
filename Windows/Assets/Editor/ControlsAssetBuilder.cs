@@ -20,7 +20,15 @@ namespace Codigo4.Editor
         public static void EnsureAsset()
         {
             if (File.Exists(AssetPath)) return;
+            Write();
+        }
 
+        /// <summary>Reescribe el archivo (conserva su .meta). Cambia los identificadores de las acciones: las teclas guardadas por el jugador se pierden.</summary>
+        [MenuItem("Código 4/Regenerar controles (pisa el archivo)")]
+        public static void Regenerate() => Write();
+
+        private static void Write()
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(AssetPath)!);
             var asset = Create();
             File.WriteAllText(AssetPath, asset.ToJson());
@@ -46,6 +54,7 @@ namespace Codigo4.Editor
             Key(foot, ControlNames.OnFoot.Objectives, "tab");
             Key(foot, ControlNames.OnFoot.OrderWheel, "q");
             Key(foot, ControlNames.OnFoot.Challenge, "f");
+            Key(foot, ControlNames.OnFoot.Pause, "escape");
 
             // ── Vehículo ──
             var car = asset.AddActionMap(ControlNames.Maps.Vehicle);
@@ -64,6 +73,7 @@ namespace Codigo4.Editor
             Key(car, ControlNames.Vehicle.Radio, "t");
             Key(car, ControlNames.Vehicle.Objectives, "tab");
             Key(car, ControlNames.Vehicle.OrderWheel, "q");
+            Key(car, ControlNames.Vehicle.Pause, "escape");
 
             // ── Interfaz (nombres del InputSystemUIInputModule) ──
             var ui = asset.AddActionMap(ControlNames.Maps.UI);

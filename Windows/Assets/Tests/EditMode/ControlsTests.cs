@@ -16,7 +16,8 @@ namespace Codigo4.Tests
         {
             ("OnFoot", "Interact", "e"), ("OnFoot", "ToggleView", "v"), ("OnFoot", "ToggleBodycam", "b"),
             ("OnFoot", "Map", "m"), ("OnFoot", "Radio", "t"), ("OnFoot", "Objectives", "tab"),
-            ("OnFoot", "OrderWheel", "q"), ("OnFoot", "Challenge", "f"),
+            ("OnFoot", "OrderWheel", "q"), ("OnFoot", "Challenge", "f"), ("OnFoot", "Pause", "escape"),
+            ("Vehicle", "Pause", "escape"),
 
             ("Vehicle", "Interact", "e"), ("Vehicle", "EngineToggle", "i"), ("Vehicle", "Handbrake", "space"),
             ("Vehicle", "Lights", "l"), ("Vehicle", "Siren", "k"), ("Vehicle", "ToggleView", "v"),

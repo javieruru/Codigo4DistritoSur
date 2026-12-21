@@ -47,6 +47,7 @@ Windows/                   Raíz del proyecto de Unity (se agrega a Unity Hub)
 - [`Windows/Docs/Controles.md`](Windows/Docs/Controles.md): controles iniciales de Windows.
 - [`Windows/Docs/Licencias.md`](Windows/Docs/Licencias.md): recursos de terceros, autores y atribuciones.
 - [`Windows/Docs/Versiones.md`](Windows/Docs/Versiones.md): versión exacta del editor y de los paquetes.
+- [`Windows/Docs/Pruebas.md`](Windows/Docs/Pruebas.md): cómo se prueba y qué cubre (y qué no) cada nivel.
 - [`Windows/Tools/Updater/README.md`](Windows/Tools/Updater/README.md): actualizador incremental, publicación y pruebas.
 
 ## Seguridad

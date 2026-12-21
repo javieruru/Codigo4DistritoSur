@@ -1,0 +1,29 @@
+{
+    "name": "Codigo4.Tests.PlayMode",
+    "rootNamespace": "Codigo4.Tests",
+    "references": [
+        "Codigo4.Core",
+        "Codigo4.Input",
+        "Codigo4.Player",
+        "Codigo4.UI",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "Unity.Cinemachine",
+        "Unity.ugui",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
