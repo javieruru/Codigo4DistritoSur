@@ -31,11 +31,14 @@ namespace Codigo4.Patrol
             _sound.Play();
         }
 
+        /// <summary>Si no es null, la lluvia sigue a esta cámara en lugar de la principal (la revisión de grabaciones mira desde otro lugar).</summary>
+        public static Transform ViewOverride { get; set; }
+
         private void LateUpdate()
         {
             var camera = Camera.main;
-            if (camera == null) return;
-            var position = camera.transform.position;
+            if (ViewOverride == null && camera == null) return;
+            var position = ViewOverride != null ? ViewOverride.position : camera.transform.position;
             transform.position = position + Vector3.up * 11f;
 
             Indoors = IsIndoors(position);

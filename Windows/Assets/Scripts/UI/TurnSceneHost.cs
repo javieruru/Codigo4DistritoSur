@@ -35,6 +35,8 @@ namespace Codigo4.UI
         private InputAction _pauseVehicle;
         private InputContext _resumeContext = InputContext.OnFoot;
         private ArmoryScreen _armory;
+        private ShiftScreen _shiftScreen;
+        private ShiftDirector _shiftDirector;
         private GameObject _pausePanel;
         private GameObject _eventSystem;
         private InputAction _pause;
@@ -74,6 +76,9 @@ namespace Codigo4.UI
         public string InfoText => _infoBody != null ? _infoBody.text : string.Empty;
         public ArmoryScreen Armory => _armory != null && _armory.IsOpen ? _armory : null;
 
+        /// <summary>La pantalla de la terminal de grabaciones y cierre de turno, si está abierta.</summary>
+        public ShiftScreen Shift => _shiftScreen != null && _shiftScreen.IsOpen ? _shiftScreen : null;
+
         private void Start()
         {
             if (player == null) player = FindAnyObjectByType<PlayerController>();
@@ -87,6 +92,8 @@ namespace Codigo4.UI
 
             BuildHud();
             if (CaseDirector.Current != null && GetComponent<PatrolHud>() == null) gameObject.AddComponent<PatrolHud>();
+            _shiftDirector = ShiftDirector.Current;
+            if (_shiftDirector != null) _shiftDirector.TerminalRequested += OpenShiftTerminal;
             if (player != null)
             {
                 _sensor = player.GetComponent<InteractionSensor>();
@@ -109,6 +116,7 @@ namespace Codigo4.UI
 
         private void OnDestroy()
         {
+            if (_shiftDirector != null) _shiftDirector.TerminalRequested -= OpenShiftTerminal;
             if (player != null && player.CameraRig != null) player.CameraRig.ViewChanged -= ShowView;
             if (_gear != null)
             {
@@ -170,6 +178,12 @@ namespace Codigo4.UI
         {
             if (IsPaused || Armory != null) return;
             _armory = ArmoryScreen.Open(transform, _gear, options);
+        }
+
+        private void OpenShiftTerminal()
+        {
+            if (IsPaused || Armory != null || Shift != null || _shiftDirector == null) return;
+            _shiftScreen = ShiftScreen.Open(transform, _shiftDirector, this);
         }
 
         private void ShowInfo(string title, string body)
@@ -357,7 +371,7 @@ namespace Codigo4.UI
             // Acción disponible: «E · Abrir casillero». Si no se puede hacer, solo se informa. Sentado, la acción es bajar.
             var prompt = InteractionPrompt.None;
             var key = "E";
-            if (!IsPaused && Armory == null)
+            if (!IsPaused && Armory == null && Shift == null)
             {
                 if (seated)
                 {

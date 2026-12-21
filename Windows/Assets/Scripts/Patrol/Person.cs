@@ -179,6 +179,60 @@ namespace Codigo4.Patrol
             }
         }
 
+        // ── Repetición de grabaciones ──
+
+        /// <summary>Cómo estaba la persona antes de que la revisión de grabaciones la use de títere (para devolverla igual).</summary>
+        public readonly struct ReplaySnapshot
+        {
+            public ReplaySnapshot(Vector3 position, Quaternion rotation, PersonState state, bool hasWeapon, bool active, bool tagActive)
+            {
+                Position = position;
+                Rotation = rotation;
+                State = state;
+                HasWeapon = hasWeapon;
+                Active = active;
+                TagActive = tagActive;
+            }
+
+            public Vector3 Position { get; }
+            public Quaternion Rotation { get; }
+            public PersonState State { get; }
+            public bool HasWeapon { get; }
+            public bool Active { get; }
+            public bool TagActive { get; }
+        }
+
+        public ReplaySnapshot CaptureForReplay() =>
+            new(transform.position, transform.rotation, State, HasWeapon, gameObject.activeSelf, nameTag != null && nameTag.gameObject.activeSelf);
+
+        /// <summary>
+        /// Pone a la persona como estaba en la grabación: lugar, estado visible (pose) y si tenía el arma. No toca el caso ni el libro:
+        /// es solo lo que se ve. La etiqueta con el nombre se oculta (una cámara real no la muestra).
+        /// </summary>
+        public void ShowReplay(Vector3 position, Quaternion rotation, PersonState state, bool hasWeapon)
+        {
+            gameObject.SetActive(true);
+            transform.SetPositionAndRotation(position, rotation);
+            State = state;
+            HasWeapon = hasWeapon;
+            if (weaponVisual != null) weaponVisual.SetActive(hasWeapon);
+            ApplyPose();
+            if (nameTag != null) nameTag.gameObject.SetActive(false);
+        }
+
+        public void HideForReplay() => gameObject.SetActive(false);
+
+        public void RestoreAfterReplay(in ReplaySnapshot snapshot)
+        {
+            gameObject.SetActive(snapshot.Active);
+            transform.SetPositionAndRotation(snapshot.Position, snapshot.Rotation);
+            State = snapshot.State;
+            HasWeapon = snapshot.HasWeapon;
+            if (weaponVisual != null) weaponVisual.SetActive(snapshot.HasWeapon);
+            ApplyPose();
+            if (nameTag != null) nameTag.gameObject.SetActive(snapshot.TagActive);
+        }
+
         // ── Interacción con E ──
 
         public override InteractionPrompt GetPrompt(AgentGear agent)

@@ -91,6 +91,7 @@ namespace Codigo4.UI
             yield return VestuarioSequence(player);
             yield return ArmoryAndGarageSequence(player);
             yield return PatrolSequence(player);
+            yield return ShiftSequence(player);
             Finish();
         }
 

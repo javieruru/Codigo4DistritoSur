@@ -265,8 +265,20 @@ namespace Codigo4.Patrol
             var wounded = vitals != null && vitals.Health.LostTotal >= 25f;
             Report = Ledger.BuildReport(CaseElapsedSeconds, wounded);
             Speak(RadioScript.Closed(GameClock.NowOrZero, Report));
-            Gps?.ClearDestination();
+            SendBackToBase();
             CaseClosed?.Invoke(Report);
+        }
+
+        /// <summary>Con el caso cerrado, el GPS marca el regreso al garaje de la comisaría: ahí se estaciona, se devuelve la cámara y se cierra el turno.</summary>
+        private void SendBackToBase()
+        {
+            if (Gps == null) return;
+            Gps.ClearDestination();
+            var roads = WaypointNetwork.Roads;
+            if (roads == null || roads.IndexOf("Garaje") < 0) return;
+            Gps.SetDestination(roads.Position("Garaje"), RadioScript.BaseName);
+            Gps.SetEnabled(true);
+            gear?.Say("Caso cerrado. El GPS marca el regreso a la comisaría: estacioná en el garaje.");
         }
 
         /// <summary>Pone en cola frases de la radio: se oyen una tras otra.</summary>

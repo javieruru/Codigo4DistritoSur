@@ -1,6 +1,6 @@
 # Controles iniciales de Windows
 
-Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resources/Codigo4Controls.inputactions`): **a pie**, **vehículo** e **interfaz**. En cada momento hay un solo mapa activo (`LocalControls.SetContext`): en el menú, la interfaz; en el turno, a pie; en la pausa, la interfaz otra vez. Cerca de un objeto con el que se puede interactuar, el juego muestra abajo la acción disponible y su tecla (por ejemplo «E · Abrir casillero»); la tecla que se muestra es la efectiva, también si se reasignó. Hoy los objetos son el casillero 04, la base de carga de bodycams, la terminal de la armería, el baúl (o las puertas traseras) de cada vehículo, la puerta del conductor, **las personas del caso (hablar, sacar a salvo, asistir, esposar), las pruebas del piso, la planilla de personal y la puerta de la cámara de frío**.
+Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resources/Codigo4Controls.inputactions`): **a pie**, **vehículo** e **interfaz**. En cada momento hay un solo mapa activo (`LocalControls.SetContext`): en el menú, la interfaz; en el turno, a pie; en la pausa, la interfaz otra vez. Cerca de un objeto con el que se puede interactuar, el juego muestra abajo la acción disponible y su tecla (por ejemplo «E · Abrir casillero»); la tecla que se muestra es la efectiva, también si se reasignó. Hoy los objetos son el casillero 04, la base de carga de bodycams, la terminal de la armería, el baúl (o las puertas traseras) de cada vehículo, la puerta del conductor, las personas del caso (hablar, sacar a salvo, asistir, esposar), las pruebas del piso, la planilla de personal, la puerta de la cámara de frío y **la terminal de grabaciones y cierre de turno de la recepción**.
 
 | Tecla | Acción | A pie | Vehículo |
 |---|---|:-:|:-:|
@@ -71,6 +71,26 @@ En la interfaz: flechas o W A S D para navegar, Enter para aceptar, Esc para vol
 
 La **rueda de órdenes (Q)** todavía no hace nada (llega con los bots, en la entrega B).
 
+### Volver a la comisaría, revisar las grabaciones y cerrar el turno
+
+- Al decir «Código 4», la central manda **volver a la comisaría** y el GPS marca el garaje («Comisaría · garaje»). Tab muestra, debajo del informe, la lista **«Cierre del turno»**.
+- **Para cerrar hace falta**: caso cerrado con «Código 4»; **patrullero en el garaje, quieto (≤ 0,3 m/s) y con el motor apagado**; **bodycam devuelta a su base** (E en la base de carga); y **las dos grabaciones revisadas** (al menos 3 s mirando cada cámara con imagen; si una cámara nunca grabó, alcanza con mirar sus 3 s de «Sin grabación»).
+- **E en la terminal «Grabaciones y cierre de turno»** (recepción, contra la pared del fondo) abre una pantalla con la lista, qué falta y los botones **«Revisar las grabaciones»** (habilitado solo con la bodycam ya devuelta: las grabaciones se suben desde la base), **«Cerrar el turno»** (habilitado cuando no falta nada) y **«Seguir en la comisaría»**. Esc también la cierra.
+- **La revisión** es una pantalla completa con la repetición del turno, vista por la bodycam o por la dashcam **en el mismo instante**. El mundo queda quieto mientras se mira. Teclas (fijas, **no** se reasignan):
+
+| Tecla | Acción |
+|---|---|
+| Espacio | Pausa / reanudar (al llegar al final, «Repetir») |
+| ← / → | Retroceder / adelantar 5 s (con Shift, 30 s) |
+| ↑ / ↓ | Velocidad: 1×, 2×, 4×, 8× |
+| Tab o C | Cambiar entre bodycam y dashcam **en el mismo instante** |
+| Re Pág / Av Pág | Evento anterior / siguiente (radio, voces y acciones) |
+| Esc | Volver a la terminal |
+
+  También hay botones para todo eso y una barra de tiempo con los tramos que grabó cada cámara (clic o arrastre para ir a un instante). Si la cámara elegida **estaba apagada** en ese instante, no hay imagen: dice **«Sin grabación»** y aclara cuál estaba apagada; el estampado (fecha, hora, nombre, equipo, logo) y **REC** aparecen solo cuando esa cámara grababa. Abajo se leen la radio y los eventos de cada momento.
+- **Cerrar el turno** corta lo que siga grabando, muestra un **resumen** (caso, rango, personas, cuánto grabó cada cámara) y guarda la repetición **en tu equipo** (`Application.persistentDataPath/Grabaciones/turno-AAAA-MM-DD-HHMM.c4replay.json`): nunca en el repositorio ni en el actualizador. Desde el resumen se vuelve al menú principal o se sigue en la comisaría.
+- La repetición **no usa la cámara ni el micrófono del dispositivo**: es la simulación guardada (posiciones, estados y eventos) y se vuelve a dibujar desde el punto de vista de cada cámara.
+
 ## Reasignar teclas
 
 - Se guardan en `controls.json` dentro de `Application.persistentDataPath`, **fuera de los archivos administrados por el actualizador**: un parche nunca pisa los controles del jugador. Las preferencias del menú (sensibilidad, distancia de cámara, eje invertido, efecto de lente de la bodycam, última vista) van en `settings.json`, en la misma carpeta.
@@ -95,4 +115,5 @@ La **rueda de órdenes (Q)** todavía no hace nada (llega con los bots, en la en
 | Pantalla para reasignar | **Próximamente** (la pantalla de controles solo muestra) |
 | Armería (elegir equipo), baúl, subir, I, W A S D, Espacio, L, K, H, J, V en el vehículo y E para bajar | Hecho. Probado en el editor con teclado y mouse **simulados** (física real de las ruedas); el `.exe` se recorre con las mismas funciones que usan las teclas. **Nunca probado con teclado físico ni a mano** |
 | T, G, M, Tab, F, 1, 2, clic izquierdo y R (patrulla: radio, GPS, mapa, objetivos, voz de alto, armas) | Hecho. Probado en el editor con teclado y mouse **simulados**; el `.exe` se recorre con las mismas funciones que usan las teclas. **Nunca probado con teclado físico** |
+| Terminal de grabaciones, revisión (Espacio, flechas, Shift, Tab/C, Re Pág/Av Pág, Esc) y cierre del turno | Hecho. Probado en el editor con teclado y mouse **simulados**; el `.exe` se recorre con las mismas funciones. **Nunca probado con teclado físico**. Las teclas de la revisión son fijas (no se reasignan) |
 | Q (rueda de órdenes) | **Todavía no hace nada** |

@@ -113,6 +113,7 @@ namespace Codigo4.UI
                 if (!shotTaken && Time.realtimeSinceStartup - driveStart > 2.5f)
                 {
                     shotTaken = true;
+                    _clockDriving = GameClock.NowOrZero; // la revisión de la dashcam vuelve a este instante
                     yield return Shot("34-manejando-con-el-gps");
                 }
                 if (Time.realtimeSinceStartup >= nextLog)
@@ -147,7 +148,10 @@ namespace Codigo4.UI
             yield return WorldShot("38-vista-aerea-supermercado", new Vector3(165f, 40f, 33.75f), new Vector3(165f, 0f, 33.75f), 52f, Vector3.forward);
             if (roof != null) roof.SetActive(true);
 
-            // 5. Adentro: el primer sospechoso con el arma en la mano.
+            // 5. Adentro: antes de entrar se prende la bodycam (B): graba el caso; manejando estaba apagada.
+            gear.ToggleBodycamRecording();
+            yield return Wait(0.3f);
+            Check(gear.Equipment.BodycamRecording, "Antes de entrar al local se prende la bodycam con B");
             var a = director.Find(CaseIds.SuspectA);
             var b = director.Find(CaseIds.SuspectB);
             player.Teleport(new Vector3(165f, 0.05f, 20.5f), 0f);
@@ -205,8 +209,10 @@ namespace Codigo4.UI
             yield return Shot("43-cajera-escondida");
             lucia.Interact(gear);
             yield return Wait(0.5f);
+            _clockCashier = GameClock.NowOrZero; // la revisión de la bodycam vuelve a la charla con la cajera
             Check(director.Ledger.HasClue("cajera"), "La cajera avisa que falta Martín");
             yield return Shot("44-dialogo-con-la-cajera");
+            yield return Wait(0.4f); // el agente se queda quieto: la repetición interpola entre muestras y un salto justo después tiraría la cámara a medio camino
             lucia.Interact(gear);
 
             var door = director.ColdRoom;

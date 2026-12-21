@@ -399,6 +399,27 @@ namespace Codigo4.Editor
 
             Column(root, "Columna_A", new Vector3(-4f, h / 2, -1f), m.Wall);
             Column(root, "Columna_B", new Vector3(4f, h / 2, -1f), m.Wall);
+
+            BuildShiftTerminal(root, m);
+        }
+
+        /// <summary>
+        /// Terminal de grabaciones y cierre de turno, de pie contra la pared sur de la recepción (cerca de donde empieza el turno).
+        /// Desde acá se revisan la bodycam y la dashcam y se cierra el turno al volver de patrullar.
+        /// </summary>
+        private static void BuildShiftTerminal(Transform parent, Materials m)
+        {
+            var kiosk = new GameObject("Terminal_Grabaciones");
+            kiosk.transform.SetParent(parent, false);
+            kiosk.transform.SetPositionAndRotation(new Vector3(-2.5f, 0f, -5.68f), Quaternion.Euler(0f, 180f, 0f)); // de frente a la sala
+            var box = kiosk.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0.95f, 0f);
+            box.size = new Vector3(0.9f, 1.9f, 0.5f);
+            Piece(kiosk.transform, "Cuerpo", new Vector3(0f, 0.95f, 0f), new Vector3(0.9f, 1.9f, 0.5f), m.Dark);
+            Piece(kiosk.transform, "Pantalla", new Vector3(0f, 1.42f, -0.26f), new Vector3(0.7f, 0.46f, 0.03f), m.Screen);
+            Piece(kiosk.transform, "Teclado", new Vector3(0f, 1.02f, -0.3f), new Vector3(0.62f, 0.05f, 0.2f), m.Steel);
+            Sign(kiosk.transform, "Titulo", "GRABACIONES Y CIERRE DE TURNO", new Vector3(0f, 1.75f, -0.27f), Quaternion.identity, 0.055f, Color.white, true);
+            kiosk.AddComponent<ShiftTerminal>();
         }
 
         private static GameObject Block(Transform parent, string name, Vector3 position, Vector3 scale, Material material)

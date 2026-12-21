@@ -493,7 +493,17 @@ namespace Codigo4.UI
                     builder.Append($"<color={color}>{mark}  {line.Text}{(line.Optional ? " (opcional)" : string.Empty)}</color>\n");
                 }
                 if (dispatch.Phase == DispatchPhase.CaseClosed && _director.Report != null)
-                    builder.Append($"\n<color={AccentHex}><b>{_director.Report.Headline}</b></color>");
+                {
+                    builder.Append($"\n<color={AccentHex}><b>{_director.Report.Headline}</b></color>\n");
+                    var shift = ShiftDirector.Current;
+                    if (shift != null)
+                    {
+                        builder.Append($"\n<color={AccentHex}><b>Cierre del turno</b></color>\n");
+                        foreach (var item in shift.Checklist())
+                            if (item.Id != ShiftChecklist.CaseId)
+                                builder.Append($"<color={(item.Done ? "#7FE08A" : "#EEF2F8")}>{item.Line}</color>\n");
+                    }
+                }
                 else if (dispatch.Phase == DispatchPhase.CaseControlled)
                     builder.Append($"\n<color={AccentHex}>Situación controlada: decí «Código 4» por radio ({_director.RadioKeyLabel}).</color>");
             }

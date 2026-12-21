@@ -628,6 +628,13 @@ namespace Codigo4.Editor
             so.FindProperty("gear").objectReferenceValue = player.GetComponent<AgentGear>();
             so.FindProperty("vitals").objectReferenceValue = player.GetComponent<PlayerVitals>();
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Cierre del turno: guarda la repetición local y lleva la lista de cierre de la terminal.
+            var shift = new GameObject("Turno_Cierre").AddComponent<ShiftDirector>();
+            shift.transform.SetParent(root, false);
+            var shiftSo = new SerializedObject(shift);
+            shiftSo.FindProperty("player").objectReferenceValue = player.GetComponent<PlayerController>();
+            shiftSo.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

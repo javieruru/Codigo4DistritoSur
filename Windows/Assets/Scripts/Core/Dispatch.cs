@@ -208,7 +208,9 @@ namespace Codigo4.Core
             new(RadioSpeaker.Unit, "Central, acá Unidad Cuatro. Código 4."),
             new(RadioSpeaker.Central,
                 $"Recibido, Unidad Cuatro. Código 4 confirmado a las {GameClock.Format(clockSeconds).Substring(0, 5)}. " +
-                $"Resumen: {report.CiviliansRescued} de {report.CiviliansTotal} personas a salvo y {report.SuspectsDetained} de {report.SuspectsTotal} detenidos. Continúen el turno."),
+                $"Resumen: {report.CiviliansRescued} de {report.CiviliansTotal} personas a salvo y {report.SuspectsDetained} de {report.SuspectsTotal} detenidos. Vuelvan a la comisaría para cerrar el turno: les marco la ruta en el GPS."),
         };
+
+        public const string BaseName = "Comisaría · garaje";
     }
 }
