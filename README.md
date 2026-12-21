@@ -1,0 +1,54 @@
+# Código 4 — Distrito Sur
+
+**Juego policial 3D de patrulla e intervención en mundo abierto, para Windows.**
+
+Salís a recorrer Puerto Sur —una ciudad ficticia inspirada en Montevideo— con tu equipo de hasta cuatro agentes: recibís llamadas de la central, conducís hasta cada lugar y resolvés lo que pase ahí. Todo en español rioplatense. En esta historia, «Código 4» significa que la situación está bajo control.
+
+Hecho en **Unity 3D con C#** (URP, Input System, Cinemachine, Addressables y Netcode for GameObjects).
+
+> **Estado: desarrollo inicial.** Todavía no hay nada jugable. Se está preparando la **entrega A** (primer turno completo y actualizador). Esta fase es **solo Windows 10 y 11 de 64 bits**. Android: *Próximamente*.
+
+## Qué va a tener
+
+- Turno completo: comisaría, vestuario, bodycam, armería, garaje, patrullero, radio, GPS y aviso en el supermercado La Esquina.
+- Cámaras independientes de la grabación: primera persona, tercera persona, bodycam y dashcam, con revisión sincronizada al volver a la base.
+- Cuatro modos: solitario, solitario con bots, cooperativo online y cooperativo online con bots (hasta cuatro agentes).
+- Una ciudad continua (referencia: 8 × 8 km) con tránsito, peatones, semáforos, lluvia y ciclo día/noche, que se arma por barrios.
+- Actualizador incremental: un único acceso directo, comprobación de versión al abrir y descarga solo de los archivos que cambiaron.
+
+Las funciones que todavía no existen se marcan como «Próximamente».
+
+## Estructura del repositorio
+
+```
+README.md                  Presentación del juego e instrucciones
+.gitignore                 Exclusiones de Unity y compilaciones
+.gitattributes             Fin de línea y archivos binarios
+.github/workflows/         Automatización (se agrega en las etapas de publicación)
+
+Windows/                   Raíz del proyecto de Unity (se agrega a Unity Hub)
+  Assets/                  Escenas, prefabs, scripts, arte, audio y pruebas
+  Packages/                Dependencias de Unity y sus versiones
+  ProjectSettings/         Configuración y versión del editor
+  Tools/Updater/           Iniciador y actualizador de Windows
+  Tools/Release/           Compilación, empaquetado, firma y publicación
+  Docs/                    Controles, licencias y guías
+  Builds/x64/              Salida local de la compilación (excluida de Git)
+```
+
+> Mientras se completa la entrega A, el proyecto de Unity todavía no está dentro de `Windows/`: esta primera publicación contiene solo la estructura y la documentación base.
+
+## Cómo abrirlo (cuando el proyecto esté publicado)
+
+1. Instalá Unity Hub y el editor de la versión indicada en `Windows/ProjectSettings/ProjectVersion.txt`.
+2. En Unity Hub: **Add → Add project from disk** y elegí la carpeta `Windows/`.
+3. Abrí la escena `Windows/Assets/Scenes/Bootstrap.unity` y pulsá **Play**.
+
+## Documentación
+
+- [`Windows/Docs/Controles.md`](Windows/Docs/Controles.md): controles iniciales de Windows.
+- [`Windows/Docs/Licencias.md`](Windows/Docs/Licencias.md): recursos de terceros, autores y atribuciones.
+
+## Seguridad
+
+Las credenciales de GitHub, las claves de firma, las partidas y las grabaciones **nunca** se versionan.

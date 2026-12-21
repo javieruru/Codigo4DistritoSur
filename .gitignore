@@ -1,0 +1,86 @@
+# ───────────── Unity ─────────────
+# Cachés y generados por el editor (los .meta SÍ se versionan)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+.vs/
+.vscode/
+.idea/
+
+# csproj/sln que genera Unity en la raíz de Windows/
+/Windows/*.csproj
+/Windows/*.sln
+/Windows/*.slnx
+/Windows/.vsconfig
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+InitTestScene*.unity*
+
+# ───────────── Compilaciones y binarios generados ─────────────
+Windows/Builds/
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.exe
+*_BurstDebugInfo_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+# Salidas de dotnet
+bin/
+publish/
+TestResults/
+# Paquetes de release generados localmente
+Windows/Tools/Release/out/
+*.zip
+
+# ───────────── Credenciales y claves (nunca al repositorio) ─────────────
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.snk
+*private*.json
+*-private.*
+secrets/
+.secrets/
+signing-key*
+**/appsettings.Local.json
+**/licenses.local.json
+**/service.local.json
+
+# ───────────── Partidas, ajustes, grabaciones y datos de jugador ─────────────
+*.sav
+save.json
+saves/
+scores.json
+player-settings.json
+persistentData/
+
+# ───────────── Sistema ─────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+~$*
