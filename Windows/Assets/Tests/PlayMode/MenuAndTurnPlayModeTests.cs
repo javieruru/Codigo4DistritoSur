@@ -18,81 +18,8 @@ namespace Codigo4.Tests
     /// Menú, comisaría, cámaras y movimiento con las escenas reales y un teclado y un mouse SIMULADOS
     /// (InputTestFixture). Prueban el camino acción de entrada → comportamiento; no prueban un teclado físico.
     /// </summary>
-    public class MenuAndTurnPlayModeTests : InputTestFixture
+    public class MenuAndTurnPlayModeTests : PlayModeFixture
     {
-        private Keyboard _keyboard;
-        private Mouse _mouse;
-        private string _tmp;
-
-        public override void Setup()
-        {
-            base.Setup();
-            _tmp = Path.Combine(Path.GetTempPath(), "c4play-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(_tmp);
-
-            // Nunca leer ni pisar las preferencias ni las teclas del jugador real.
-            LocalSettingsStore.PathOverride = Path.Combine(_tmp, "settings.json");
-            LocalSettingsStore.ReloadFromDisk();
-            ControlsStore.PathOverride = Path.Combine(_tmp, "controls.json");
-            LocalControls.Reset();
-            GameSession.Reset();
-            Time.timeScale = 1f;
-
-            _keyboard = InputSystem.AddDevice<Keyboard>();
-            _mouse = InputSystem.AddDevice<Mouse>();
-        }
-
-        public override void TearDown()
-        {
-            Time.timeScale = 1f;
-            LocalControls.Reset();
-            GameSession.Reset();
-            LocalSettingsStore.PathOverride = null;
-            ControlsStore.PathOverride = null;
-            base.TearDown();
-            if (Directory.Exists(_tmp)) Directory.Delete(_tmp, true);
-        }
-
-        // ── Ayudas ──
-
-        private static IEnumerator Frames(int count)
-        {
-            for (var i = 0; i < count; i++) yield return null;
-        }
-
-        private static IEnumerator LoadScene(string name)
-        {
-            SceneManager.LoadScene(name);
-            yield return null;
-            yield return null;
-            Assert.AreEqual(name, SceneManager.GetActiveScene().name);
-        }
-
-        private static void Click(string buttonName)
-        {
-            var go = GameObject.Find(buttonName);
-            Assert.IsNotNull(go, $"No hay un botón visible llamado {buttonName}.");
-            go.GetComponent<Button>().onClick.Invoke();
-        }
-
-        private IEnumerator Tap(UnityEngine.InputSystem.Controls.KeyControl key)
-        {
-            Press(key);
-            yield return null;
-            Release(key);
-            yield return null;
-        }
-
-        private static PlayerController Player => UnityEngine.Object.FindAnyObjectByType<PlayerController>();
-
-        private static void Teleport(PlayerController player, Vector3 position, float yaw = 0f)
-        {
-            var body = player.GetComponent<CharacterController>();
-            body.enabled = false;
-            player.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
-            body.enabled = true;
-        }
-
         // ── Menú ──
 
         [UnityTest]

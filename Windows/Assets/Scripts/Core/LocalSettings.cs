@@ -21,6 +21,9 @@ namespace Codigo4.Core
         public bool invertY;
         public float thirdPersonDistance = 3f;
 
+        /// <summary>Efecto de lente de la bodycam (viñeta y leve distorsión de gran angular). Opcional: se puede apagar.</summary>
+        public bool bodycamLensEffects = true;
+
         /// <summary>Deja todo en valores válidos (un archivo editado a mano o de otra versión no rompe el juego).</summary>
         public void Sanitize()
         {

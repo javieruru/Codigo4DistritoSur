@@ -217,6 +217,9 @@ namespace Codigo4.UI
             UiKit.Toggle("Tgl_InvertirY", column, "Invertir el eje vertical del mouse", settings.invertY,
                 v => { LocalSettingsStore.Current.invertY = v; _settingsDirty = true; });
 
+            UiKit.Toggle("Tgl_EfectoLenteBodycam", column, "Efecto de lente en la bodycam (viñeta y distorsión)", settings.bodycamLensEffects,
+                v => { LocalSettingsStore.Current.bodycamLensEffects = v; _settingsDirty = true; });
+
             AddButton(MenuScreen.Settings, column, "Btn_VerControles", "Ver controles", () => Show(MenuScreen.Controls));
             AddButton(MenuScreen.Settings, column, "Btn_Actualizaciones", "Buscar actualizaciones  (Próximamente)",
                 () => SetStatus("Próximamente: por ahora las actualizaciones las revisa el iniciador al abrir el juego."), soon: true);

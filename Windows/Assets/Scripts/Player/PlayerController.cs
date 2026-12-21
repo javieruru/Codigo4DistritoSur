@@ -74,6 +74,19 @@ namespace Codigo4.Player
             if (head != null) head.localRotation = Quaternion.Euler(Pitch, 0f, 0f);
         }
 
+        /// <summary>Orienta el cuerpo en grados (0 = norte, 90 = este), sin pasar por la sensibilidad del mouse.</summary>
+        public void SetYaw(float degrees) => transform.rotation = Quaternion.Euler(0f, degrees, 0f);
+
+        /// <summary>Coloca al agente en un punto sin que el CharacterController lo frene en el camino.</summary>
+        public void Teleport(Vector3 position, float yawDegrees = 0f)
+        {
+            _body ??= GetComponent<CharacterController>();
+            _body.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yawDegrees, 0f));
+            _body.enabled = true;
+            _verticalSpeed = 0f;
+        }
+
         /// <summary>Camina según la dirección pedida (x: lateral, y: adelante) y aplica la gravedad.</summary>
         public void ApplyMove(Vector2 input, float deltaTime)
         {
