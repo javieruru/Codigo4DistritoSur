@@ -3,7 +3,9 @@
     "rootNamespace": "Codigo4.Editor",
     "references": [
         "Codigo4.Distribution",
-        "Codigo4.UI"
+        "Codigo4.UI",
+        "Codigo4.Input",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

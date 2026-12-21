@@ -2,7 +2,9 @@
     "name": "Codigo4.UI",
     "rootNamespace": "Codigo4.UI",
     "references": [
-        "Codigo4.Distribution"
+        "Codigo4.Distribution",
+        "Codigo4.Input",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

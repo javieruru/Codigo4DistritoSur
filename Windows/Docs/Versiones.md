@@ -10,7 +10,7 @@
 | LTS disponible | **6000.7.1f1** (canal LTS). Está instalada en el equipo de desarrollo; el proyecto todavía no se migró. |
 | Objetivo de compilación | Windows x86-64 (Mono), perfil Standalone |
 
-> **Decisión pendiente:** el prompt pide una versión LTS de Unity 6 para un proyecto nuevo. El proyecto se creó con 6000.6.3f1 y se conserva mientras no haya contenido. Migrar a 6000.7.1f1 ahora es barato; después, caro. Netcode for GameObjects 3.x exige 6000.7 o superior.
+> **Decisión (2026-12-21): el proyecto se queda en 6000.6.3f1.** El prompt pedía una versión LTS de Unity 6 para un proyecto nuevo, pero el proyecto ya existía con 6000.6.3f1 y se conserva. La 6000.7.1f1 (LTS) queda sin usar. Consecuencia: Netcode for GameObjects no pasa de 2.14.0, porque la serie 3.x exige 6000.7 o superior.
 
 ## Paquetes (resueltos en `Windows/Packages/packages-lock.json`)
 

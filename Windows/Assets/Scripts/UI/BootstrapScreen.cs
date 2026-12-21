@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using Codigo4.Distribution;
+using Codigo4.Input;
 using UnityEngine;
 
 namespace Codigo4.UI
@@ -23,9 +25,26 @@ namespace Codigo4.UI
         {
             var confirmed = InstallInfo.ConfirmReachedMenu();
             Debug.Log($"[Código 4] Menú alcanzado. Versión {InstallInfo.Version}. Instalación administrada: {InstallInfo.IsManagedInstall}. Confirmada: {confirmed}.");
+            ReportControls();
 
             if (Array.IndexOf(Environment.GetCommandLineArgs(), AutoQuitArgument) >= 0)
                 _quitAt = Time.realtimeSinceStartup + 2f;
+        }
+
+        /// <summary>Deja en el registro si los controles de fábrica y los guardados cargaron (verificable en la compilación).</summary>
+        private static void ReportControls()
+        {
+            try
+            {
+                var asset = ControlsStore.LoadDefaultAsset();
+                var saved = ControlsStore.Load(asset, ControlsStore.DefaultPath);
+                Debug.Log($"[Código 4] Controles cargados: {asset.actionMaps.Count} mapas ({string.Join(", ", asset.actionMaps.Select(m => m.name))}). Teclas guardadas del jugador: {saved}.");
+                Destroy(asset);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Código 4] Los controles no cargaron: {ex.Message}");
+            }
         }
 
         private void Update()

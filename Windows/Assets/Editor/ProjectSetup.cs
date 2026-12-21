@@ -36,6 +36,7 @@ namespace Codigo4.Editor
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
 
+            ControlsAssetBuilder.EnsureAsset();
             CreateBootstrapScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootstrapScenePath, true) };
 
@@ -45,6 +46,9 @@ namespace Codigo4.Editor
 
         private static void CreateBootstrapScene()
         {
+            // Solo si falta: regenerarla cambia los identificadores internos y ensucia cada commit.
+            if (File.Exists(BootstrapScenePath)) return;
+
             Directory.CreateDirectory(Path.GetDirectoryName(BootstrapScenePath)!);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
