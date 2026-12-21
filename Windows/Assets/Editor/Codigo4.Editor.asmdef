@@ -1,0 +1,19 @@
+{
+    "name": "Codigo4.Editor",
+    "rootNamespace": "Codigo4.Editor",
+    "references": [
+        "Codigo4.Distribution",
+        "Codigo4.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,26 @@
+{
+    "name": "Codigo4.Tests.EditMode",
+    "rootNamespace": "Codigo4.Tests",
+    "references": [
+        "Codigo4.Distribution",
+        "Codigo4.UI",
+        "Codigo4.Editor",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

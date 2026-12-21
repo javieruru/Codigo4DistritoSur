@@ -1,0 +1,14 @@
+{
+    "name": "Codigo4.Distribution",
+    "rootNamespace": "Codigo4.Distribution",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

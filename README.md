@@ -36,18 +36,18 @@ Windows/                   Raíz del proyecto de Unity (se agrega a Unity Hub)
   Builds/x64/              Salida local de la compilación (excluida de Git)
 ```
 
-> Mientras se completa la entrega A, el proyecto de Unity todavía no está dentro de `Windows/`: esta primera publicación contiene solo la estructura y la documentación base.
+## Cómo abrirlo
 
-## Cómo abrirlo (cuando el proyecto esté publicado)
-
-1. Instalá Unity Hub y el editor de la versión indicada en `Windows/ProjectSettings/ProjectVersion.txt`.
+1. Instalá Unity Hub y el editor de la versión indicada en `Windows/ProjectSettings/ProjectVersion.txt` (hoy **6000.6.3f1**, plantilla Universal 3D / URP).
 2. En Unity Hub: **Add → Add project from disk** y elegí la carpeta `Windows/`.
-3. Abrí la escena `Windows/Assets/Scenes/Bootstrap.unity` y pulsá **Play**.
+3. La escena inicial `Windows/Assets/Scenes/Bootstrap.unity` se agrega en la entrega A.
 
 ## Documentación
 
 - [`Windows/Docs/Controles.md`](Windows/Docs/Controles.md): controles iniciales de Windows.
 - [`Windows/Docs/Licencias.md`](Windows/Docs/Licencias.md): recursos de terceros, autores y atribuciones.
+- [`Windows/Docs/Versiones.md`](Windows/Docs/Versiones.md): versión exacta del editor y de los paquetes.
+- [`Windows/Tools/Updater/README.md`](Windows/Tools/Updater/README.md): actualizador incremental, publicación y pruebas.
 
 ## Seguridad
 
