@@ -84,7 +84,16 @@ namespace Codigo4.Launcher
             }
 
             engine.MarkLaunchAttempt();
-            Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = installDir, UseShellExecute = false });
+            var startInfo = new ProcessStartInfo(exe) { WorkingDirectory = installDir, UseShellExecute = false };
+            // Solo en pruebas (C4_TEST_MODE=1): argumentos para el juego, p. ej. "-batchmode -nographics --c4-autoquit".
+            if (Environment.GetEnvironmentVariable("C4_TEST_MODE") == "1")
+                startInfo.Arguments = Environment.GetEnvironmentVariable("C4_GAME_ARGS") ?? "";
+            using var game = Process.Start(startInfo);
+            if (Environment.GetEnvironmentVariable("C4_TEST_MODE") == "1" && game is not null)
+            {
+                game.WaitForExit(); // en pruebas se espera, para poder comprobar el resultado
+                Console.WriteLine($"El juego terminó con código {game.ExitCode}.");
+            }
             return 0;
         }
 

@@ -6,6 +6,7 @@ Iniciador externo en C# (.NET 10) que comprueba la versión, actualiza **solo lo
 src/Codigo4.Updater.Core/    Biblioteca: SemVer, manifiesto, firma, rutas seguras, motor de actualización
 src/Codigo4.Launcher/        Iniciador (Codigo4Launcher.exe)
 src/Codigo4.ReleaseTool/     Herramienta de publicación: keygen · package · verify
+src/Codigo4.TestService/     Servicio LOCAL de pruebas con la forma de GitHub Releases (no es GitHub)
 tests/Codigo4.Updater.Tests/ Pruebas (xUnit): unitarias y de aceptación, sin red
 ```
 
@@ -35,7 +36,7 @@ Partidas, ajustes y repeticiones viven en `Application.persistentDataPath`, fuer
 ## Comandos
 
 ```powershell
-# Pruebas (68)
+# Pruebas (70)
 dotnet test Windows/Tools/Updater/tests/Codigo4.Updater.Tests
 
 # Par de claves de firma (guardalas FUERA del repositorio)
@@ -53,6 +54,20 @@ Un paquete es: `manifest.json`, `manifest.json.sig` y un `blob-<sha256>` por con
 
 Variables del iniciador: `C4_UPDATE_API` (por defecto `https://api.github.com`), `C4_UPDATE_OWNER`, `C4_UPDATE_REPO`, `C4_UPDATE_TOKEN`. Opciones: `--install-dir`, `--repair`, `--manual`, `--check-only`, `--no-update`.
 
+## Prueba con compilaciones reales de Unity y servicio local
+
+`src/Codigo4.TestService` imita lo mínimo de GitHub Releases (`releases/latest`, lista y descarga) sirviendo carpetas armadas por `ReleaseTool`. **No es GitHub**: sirve para probar el iniciador sin red ni credenciales. Variables: `C4_TEST_ROOT`, `C4_TEST_PORT`, `C4_TEST_OWNER`, `C4_TEST_REPO`, `C4_TEST_TOKEN`. El iniciador se apunta con `C4_UPDATE_API=http://127.0.0.1:<puerto>` y, solo para pruebas, `C4_TEST_MODE=1` + `C4_TEST_TRUSTED_KEY`.
+
+Resultado medido el 2026-12-21 con dos compilaciones reales de Windows x64 (0.1.0 y 0.1.1, que solo difieren en la versión), el iniciador publicado como `.exe` único y ese servicio local:
+
+| Paso | Resultado |
+|---|---|
+| Primera apertura (solo existe la 0.1.0) | Registra lo instalado: 202 archivos analizados, 0 descargados |
+| Misma versión | Abre en silencio. **1 solicitud** al servicio (solo la consulta de versión) |
+| Se publica la 0.1.1 y se abre | 202 analizados, **2 descargados** (`boot.config` 156 B y `globalgamemanagers` 140 KB; 0,1 MB de 102,7 MB). 5 solicitudes en total |
+| Instalación resultante | Los 202 archivos coinciden con el manifiesto firmado de la 0.1.1 (SHA-256 y tamaño). Los otros 200 conservaron su fecha: no se reescribieron |
+| Confirmación | El juego llegó al menú y dejó `.c4/confirmed-0.1.1`; la apertura siguiente liberó el respaldo |
+
 ## Estado de las pruebas de aceptación
 
 Comprobado con paquetes ficticios y sin red (`UpdateEngineTests`, `GitHubReleaseSourceTests`):
@@ -63,12 +78,12 @@ Comprobado con paquetes ficticios y sin red (`UpdateEngineTests`, `GitHubRelease
 | 2 | 1.0.1 → 1.0.3 con 100 archivos (97 iguales, 1 modificado, 1 dañado, 1 nuevo): se verifican los 100, se bajan 3, los 97 no se reescriben, se retira el obsoleto registrado y se conserva el personal | ✅ |
 | 3 | Segunda apertura directa al menú, reparación manual, 1.0.10 > 1.0.9 | ✅ |
 | 4 | Descarga interrumpida (y reanudada), sin espacio, firma incorrecta, paquete corrupto, ruta peligrosa firmada, archivo en uso, corte a mitad de instalación, fallo antes del menú, sin conexión | ✅ |
-| 5 | Dos compilaciones reales de Unity que difieren en la sirena | ⏳ Necesita la compilación de Windows |
+| 5 | Dos compilaciones reales de Unity que solo difieren en la versión y en la sirena | 🟡 Parcial: la versión sí (tabla de arriba, servicio local). **Falta la sirena y los paquetes de la ciudad**: todavía no existen ni el audio ni los grupos de Addressables |
 
 ## Pendiente (todavía no hecho)
 
 - **Ventana de progreso** (hoy el iniciador informa por consola): versión actual y nueva, archivos analizados, MB, velocidad, reintentar y «seguir con la instalación anterior».
-- **Servicio local de pruebas** con variables de entorno y un *script* que publique el borrador privado en GitHub Releases y verifique antes de promoverlo.
-- **Publicar el iniciador** como ejecutable único (`dotnet publish -r win-x64 --self-contained`) y generar el ZIP de la primera instalación y el acceso directo.
+- **Un *script* que publique el borrador privado en GitHub Releases** y verifique todos los archivos antes de promoverlo a estable.
+- **ZIP de la primera instalación** y acceso directo único. (El iniciador ya se publica como `.exe` autocontenido de unos 70 MB: `dotnet publish src/Codigo4.Launcher -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`.)
 - **Reemplazo del propio iniciador** en uso: se apoya en que NTFS permite renombrar un ejecutable en marcha; **no está probado** todavía con un `.exe` real.
 - Clave de confianza real en `TrustedKey.cs` (hoy vacía) y primera edición real en GitHub Releases: la actualización real desde GitHub **no se probó**.

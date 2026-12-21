@@ -435,6 +435,38 @@ public class UpdateEngineTests
         Assert.True(w.MatchesExactly(v3));
     }
 
+    [Fact]
+    public void Sin_version_pendiente_se_limpian_las_marcas_y_las_carpetas_vacias_pero_nada_mas()
+    {
+        using var w = new TestWorld();
+        var v1 = Data.Small(0);
+        w.Install("1.0.1", v1);
+        var store = new InstallStore(w.Root);
+        UpdateConfirmation.Confirm(w.Root, "1.0.1");                     // marca que dejó el juego sin que hiciera falta
+        Directory.CreateDirectory(Path.Combine(store.StateDir, "backup"));
+        Directory.CreateDirectory(Path.Combine(store.StateDir, "staging"));
+
+        w.Engine(new FakeSource()).RecoverOnStartup();
+
+        Assert.False(store.IsConfirmed("1.0.1"));
+        Assert.False(Directory.Exists(Path.Combine(store.StateDir, "backup")));
+        Assert.False(Directory.Exists(Path.Combine(store.StateDir, "staging")));
+        Assert.True(File.Exists(Path.Combine(store.StateDir, "install.json")));   // el estado se conserva
+        Assert.True(w.MatchesExactly(v1));                                          // y los archivos del juego, intactos
+    }
+
+    [Fact]
+    public async Task La_marca_del_juego_tiene_el_nombre_que_documenta_el_contrato_con_Unity()
+    {
+        using var w = new TestWorld();
+        w.Install("0.1.0", Data.Small(0));
+        UpdateConfirmation.Confirm(w.Root, "0.1.0");
+        // Codigo4.Distribution.InstallInfo.ConfirmationFlagPath (Unity) escribe .c4/confirmed-<versión>.
+        Assert.EndsWith(Path.Combine(".c4", "confirmed-0.1.0"), new InstallStore(w.Root).ConfirmFlagPath("0.1.0"));
+        Assert.True(File.Exists(Path.Combine(w.Root, ".c4", "confirmed-0.1.0")));
+        await Task.CompletedTask;
+    }
+
     // ───────────── Progreso ─────────────
 
     [Fact]

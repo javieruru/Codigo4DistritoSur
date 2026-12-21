@@ -156,6 +156,9 @@ public sealed class UpdateEngine
                 report.RolledBackVersion = pending.Version;
             }
         }
+
+        // Sin versión pendiente, las marcas de confirmación y las carpetas vacías son restos: se limpian.
+        if (Store.Load().Pending is null) Store.CleanLeftovers();
         return report;
     }
 

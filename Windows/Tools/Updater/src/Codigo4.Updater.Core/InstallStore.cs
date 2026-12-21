@@ -58,6 +58,23 @@ public sealed class InstallStore(string root)
     public RollbackPlan? LoadPlan(string backupDir) => Read<RollbackPlan>(Path.Combine(backupDir, "plan.json"));
     public void SavePlan(string backupDir, RollbackPlan plan) => Write(Path.Combine(backupDir, "plan.json"), plan);
 
+    /// <summary>Borra marcas «confirmed-*» sobrantes y las carpetas vacías de respaldo y descarga. Solo toca .c4.</summary>
+    public void CleanLeftovers()
+    {
+        try
+        {
+            if (!Directory.Exists(StateDir)) return;
+            foreach (var flag in Directory.EnumerateFiles(StateDir, "confirmed-*")) File.Delete(flag);
+            foreach (var name in new[] { "backup", "staging" })
+            {
+                var dir = Path.Combine(StateDir, name);
+                if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+            }
+        }
+        catch (IOException) { /* se limpia en la próxima apertura */ }
+        catch (UnauthorizedAccessException) { }
+    }
+
     public bool IsConfirmed(string version) => File.Exists(ConfirmFlagPath(version));
     public void DeleteConfirmFlag(string version) { if (File.Exists(ConfirmFlagPath(version))) File.Delete(ConfirmFlagPath(version)); }
 
