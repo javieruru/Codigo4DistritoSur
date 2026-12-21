@@ -1,6 +1,6 @@
 # Controles iniciales de Windows
 
-Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resources/Codigo4Controls.inputactions`): **a pie**, **vehículo** e **interfaz**. En cada momento hay un solo mapa activo (`LocalControls.SetContext`): en el menú, la interfaz; en el turno, a pie; en la pausa, la interfaz otra vez. Cerca de un objeto con el que se puede interactuar, el juego muestra abajo la acción disponible y su tecla (por ejemplo «E · Abrir casillero»); la tecla que se muestra es la efectiva, también si se reasignó. Hoy los objetos son el casillero 04, la base de carga de bodycams, la terminal de la armería, el baúl (o las puertas traseras) de cada vehículo y la puerta del conductor.
+Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resources/Codigo4Controls.inputactions`): **a pie**, **vehículo** e **interfaz**. En cada momento hay un solo mapa activo (`LocalControls.SetContext`): en el menú, la interfaz; en el turno, a pie; en la pausa, la interfaz otra vez. Cerca de un objeto con el que se puede interactuar, el juego muestra abajo la acción disponible y su tecla (por ejemplo «E · Abrir casillero»); la tecla que se muestra es la efectiva, también si se reasignó. Hoy los objetos son el casillero 04, la base de carga de bodycams, la terminal de la armería, el baúl (o las puertas traseras) de cada vehículo, la puerta del conductor, **las personas del caso (hablar, sacar a salvo, asistir, esposar), las pruebas del piso, la planilla de personal y la puerta de la cámara de frío**.
 
 | Tecla | Acción | A pie | Vehículo |
 |---|---|:-:|:-:|
@@ -15,27 +15,34 @@ Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resou
 | V | Cambiar de vista | ✔ | ✔ |
 | B | Iniciar o detener la bodycam | ✔ | ✔ |
 | J | Controlar la dashcam (se enciende sola al arrancar el motor) | | ✔ |
-| M | Mapa | ✔ | ✔ |
-| T | Radio y avisos | ✔ | ✔ |
-| Tab | Objetivos | ✔ | ✔ |
-| Q | Rueda de órdenes | ✔ | ✔ |
+| M | Mapa de Puerto Sur (calles, ruta del GPS, lugares y tu posición) | ✔ | ✔ |
+| T | Radio: aceptar el aviso de la central, volver a pedirlo, pedir novedades y decir «Código 4» | ✔ | ✔ |
+| G | Encender o apagar el GPS (se recuerda el destino) | ✔ | ✔ |
+| Tab | Objetivos del caso (y el informe después de «Código 4») | ✔ | ✔ |
+| Q | Rueda de órdenes (**todavía no hace nada**) | ✔ | ✔ |
 | F | Dar la voz de alto | ✔ | |
+| 1 | Sacar la herramienta menos letal (otra vez: guardarla) | ✔ | |
+| 2 | Sacar el arma de fuego (otra vez: guardarla) | ✔ | |
+| Clic izquierdo | Usar lo que llevás en la mano: disparar o descargar el electrochoque | ✔ | |
+| R | Recargar | ✔ | |
 | Esc | Pausa (**tecla provisoria**: el diseño no fija la de pausa) | ✔ | ✔ |
 
 En la interfaz: flechas o W A S D para navegar, Enter para aceptar, Esc para volver (o cerrar la pausa), y el mouse para señalar y hacer clic.
 
 ## Qué hacen hoy las teclas
 
-### A pie (comisaría: recepción, pasillo, vestuario, armería y garaje; y una calle de prueba)
+### A pie (comisaría, avenida Costanera y supermercado La Esquina)
 
 - **W A S D** caminan (3,2 m/s, con gravedad y colisión) y el **mouse** gira el cuerpo y la cabeza, con tope vertical de ±80°.
 - **V** alterna las vistas sin pausar el juego: primera persona, tercera persona y, **solo con la bodycam puesta**, la vista de bodycam. La última vista a pie se guarda en `settings.json` y se recupera al volver a entrar (si era la bodycam y todavía no la llevás puesta, se arranca en primera persona; ponerse la bodycam no cambia la cámara sola).
 - **E** interactúa con lo que mirás a menos de 2,4 m (una pared en medio lo tapa; las zonas de las puertas de los vehículos quedan a la altura de la cintura: **mirá un poco hacia abajo**):
   - *Casillero 04*: abrir → tomar el chaleco (una sola vez) → cerrar.
   - *Base de carga de bodycams*: retirar una (hace falta llevar el chaleco puesto: se engancha en el pecho) o, con una puesta, devolverla. Devolverla corta la grabación y, si estabas mirando por ella, vuelve a primera persona.
-  - *Terminal de la armería*: abre la pantalla de retiro de equipo. Hay que elegir **una herramienta menos letal** (electrochoque, gas pimienta o bastón) **y un arma** (la pistola reglamentaria o «sin arma de fuego»); recién entonces se habilita «Confirmar y retirar». **Esc** cancela sin retirar nada. Se puede volver a la terminal y cambiar el equipo. **Hoy el equipo solo queda registrado a nombre del agente (y se muestra en el panel de abajo): todavía no se puede usar ni disparar.**
+  - *Terminal de la armería*: abre la pantalla de retiro de equipo. Hay que elegir **una herramienta menos letal** (electrochoque, gas pimienta o bastón) **y un arma** (la pistola reglamentaria o «sin arma de fuego»); recién entonces se habilita «Confirmar y retirar». **Esc** cancela sin retirar nada. Se puede volver a la terminal y cambiar el equipo. El equipo queda a nombre del agente y se usa con las teclas de abajo (1, 2, clic, R).
   - *Baúl del patrullero / puertas traseras de la camioneta*: abrir muestra lo que llevan (soportes para armas, chalecos, escudo, botiquines, linternas, esposas y la tableta con el plano y los datos de la central; la camioneta lleva más y una camilla) y cerrar lo esconde. No se abre con el vehículo en movimiento. Lo que hay adentro **no se puede tomar todavía**.
   - *Puerta del conductor*: «Subir al patrullero» / «Subir a la camioneta policial».
+  - *Personas del caso* (solo después del primer aviso): a alguien escondido o encerrado le **hablás**; a quien está tranquilo lo **sacás a salvo** (te sigue hasta la vereda) o le pedís que espere; a un herido le **prestás asistencia**; a un sospechoso rendido, reducido o asistido lo **esposás**. Siempre se muestra la acción que corresponde («E · Esposar a Sospechoso A»). A un sospechoso armado la E no le hace nada: primero hay que darle la voz de alto.
+  - *Pruebas*: el arma que suelta un sospechoso queda en el piso; E la recoge. *Planilla de personal* (escritorio de la oficina): se lee y da una pista. *Cámara de frío*: E abre la puerta.
 - **B** inicia o detiene la grabación de la bodycam. Suena un pitido (dos tonos cortos al empezar, uno largo y grave al parar), se enciende la luz roja del chasis y, mirando por la bodycam, el estampado muestra —como una cámara corporal real— la fecha, la hora y el huso (`2026-03-14 22:15:00 -0300`), tu nombre de agente con el equipo y la serie (`B. ROLDÁN   CENTINELA BODY 1 U4-0412`), el logo de la marca en la esquina y **REC solo si graba**. El nombre sale de lo que escribas en *Configuración → Tu nombre de agente* (nombre y apellido; se muestra la inicial y el apellido en mayúsculas; sin nombre cargado dice «AGENTE»). Se guarda **solo en tu `settings.json` local**: no viaja con el juego ni con el repositorio. La marca («CENTINELA»), el logo y la fecha (14/03/2026, ficticia) son inventados: no se usan nombres ni logos de fabricantes reales. Sin bodycam puesta, avisa y no hace nada. **La vista y la grabación son independientes**: cambiar de vista no corta la grabación y grabar no cambia la vista.
 - **Esc** pausa (en solitario detiene el mundo, incluido el reloj del juego) y libera el cursor. Con la pausa abierta, E y B no hacen nada.
 
@@ -52,7 +59,17 @@ En la interfaz: flechas o W A S D para navegar, Enter para aceptar, Esc para vol
 - **Esc** pausa también acá; al continuar se vuelve a los controles del vehículo.
 - El HUD de abajo muestra el estado del vehículo (motor, freno de mano, balizas, sirena, dashcam), el velocímetro (km/h) y las teclas útiles.
 
-Las demás teclas (M, T, Tab, Q, F) existen en el mapa pero **todavía no hacen nada**: no hay mapa, radio, objetivos ni órdenes.
+### La patrulla (radio, GPS, mapa y caso)
+
+- **T (radio)** hace lo que corresponde al momento: con un **aviso pendiente** lo acepta (la central confirma y el GPS marca la ruta); si **dejaste pasar el aviso** lo vuelve a pedir; durante el caso **pide novedades** (la central dice qué falta); con la **situación controlada** dice «Código 4» y cierra el caso (con el informe). Sin nada pendiente, la central responde «sin novedades». Funciona a pie y manejando. Los subtítulos de la radio se ven abajo a la izquierda.
+- **El primer aviso** llega solo después de patrullar unos segundos la avenida Costanera, **a las 22:47** de la historia: «Unidad Cuatro, alarma silenciosa en el supermercado La Esquina…». Si no lo aceptás en 30 s, queda como «dejaste pasar el aviso» y T lo repite.
+- **G (GPS)**: línea celeste sobre el asfalto con una baliza en el destino, e indicación en español con la distancia y el tiempo estimado («En 120 m, girá a la derecha en Calle Jacarandá»). Si tomás otra calle **recalcula**; si lo apagás, el destino se recuerda. **M (mapa)** dibuja las calles, la ruta, los lugares (banco, La Parada y la estación de servicio dicen «Próximamente») y tu flecha; **Tab** muestra los objetivos del caso y, tras «Código 4», el informe. Mapa y objetivos se abren a la derecha, no pausan y uno cierra al otro.
+- **1 / 2 / clic / R**: 1 saca la herramienta menos letal, 2 el arma de fuego (la misma tecla la guarda); el clic izquierdo dispara o descarga con lo que tenés en la mano; R recarga con un cargador de repuesto. Sentado, el agente guarda lo que lleva. Sin pasar por la armería no hay nada que sacar.
+- **F (voz de alto)** se oye hasta 30 m y **no atraviesa paredes** (más cerca de 6 m, sí). Cada sospechoso decide si se rinde según su carácter, **cuántas veces se lo repitas** y **lo que ve en tu mano** (con el arma afuera se rinde antes que con la herramienta menos letal). Si no se rinde, se pone hostil. Un sospechoso que te ve y no recibe la voz de alto termina disparando.
+- **Fuerza**: un disparo contra un sospechoso hostil se considera justificado; contra uno que no te atacó, uno rendido o ya reducido, o contra un civil, **no** (descuenta puntos y el informe lo explica). Nadie muere: un sospechoso baleado queda herido y se lo puede asistir y esposar. **No se suman puntos por bajas.**
+- **Salud**: abajo a la derecha. El chaleco puesto frena parte de cada impacto. Si caés, aparece «Agente caído» con *Reintentar el turno* y *Volver al menú*.
+
+La **rueda de órdenes (Q)** todavía no hace nada (llega con los bots, en la entrega B).
 
 ## Reasignar teclas
 
@@ -77,4 +94,5 @@ Las demás teclas (M, T, Tab, Q, F) existen en el mapa pero **todavía no hacen 
 | Reasignación interactiva («pulsá la nueva tecla») | Código escrito, **sin prueba automática**: necesita un teclado real |
 | Pantalla para reasignar | **Próximamente** (la pantalla de controles solo muestra) |
 | Armería (elegir equipo), baúl, subir, I, W A S D, Espacio, L, K, H, J, V en el vehículo y E para bajar | Hecho. Probado en el editor con teclado y mouse **simulados** (física real de las ruedas); el `.exe` se recorre con las mismas funciones que usan las teclas. **Nunca probado con teclado físico ni a mano** |
-| M, T, Tab, Q, F | **Todavía no hacen nada** |
+| T, G, M, Tab, F, 1, 2, clic izquierdo y R (patrulla: radio, GPS, mapa, objetivos, voz de alto, armas) | Hecho. Probado en el editor con teclado y mouse **simulados**; el `.exe` se recorre con las mismas funciones que usan las teclas. **Nunca probado con teclado físico** |
+| Q (rueda de órdenes) | **Todavía no hace nada** |

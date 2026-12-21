@@ -1,5 +1,6 @@
 using System.IO;
 using Codigo4.Core;
+using Codigo4.Patrol;
 using Codigo4.Player;
 using Codigo4.Vehicles;
 using Codigo4.UI;
@@ -66,6 +67,18 @@ namespace Codigo4.Editor
                 Screen = Mat("PantallaTableta", new Color(0.04f, 0.10f, 0.20f), 0.6f, force, new Color(0.3f, 1.2f, 2.4f)),
                 Orange = Mat("Naranja", new Color(0.95f, 0.40f, 0.05f), 0.2f, force),
                 Red = Mat("Rojo", new Color(0.75f, 0.08f, 0.08f), 0.3f, force),
+                Lamp = Mat("LuzFarol", new Color(0.95f, 0.85f, 0.6f), 0.2f, force, new Color(3.0f, 2.4f, 1.4f)),
+                Shelf = Mat("Gondola", new Color(0.62f, 0.64f, 0.68f), 0.3f, force),
+                Cardboard = Mat("Carton", new Color(0.55f, 0.40f, 0.24f), 0.05f, force),
+                ColdWall = Mat("ParedFrio", new Color(0.72f, 0.82f, 0.88f), 0.4f, force),
+                ShirtWhite = Mat("CamisaBlanca", new Color(0.86f, 0.86f, 0.88f), 0.1f, force),
+                Apron = Mat("Delantal", new Color(0.78f, 0.12f, 0.14f), 0.1f, force),
+                ShirtBlue = Mat("CamisaCeleste", new Color(0.30f, 0.52f, 0.78f), 0.1f, force),
+                ClothDark = Mat("RopaOscura", new Color(0.10f, 0.10f, 0.12f), 0.1f, force),
+                Route = UnlitMat("RutaGps", new Color(0.15f, 0.85f, 1.0f, 0.6f), force, transparent: true),
+                BeaconGlow = UnlitMat("BalizaGps", new Color(0.15f, 0.85f, 1.0f, 0.28f), force, transparent: true),
+                Rain = UnlitMat("Lluvia", new Color(0.78f, 0.86f, 0.98f, 0.55f), force, transparent: true, particles: true),
+                Tracer = UnlitMat("Trazador", new Color(1.0f, 0.86f, 0.4f, 0.9f), force, transparent: true),
             };
             var data = BuildData(force);
 
@@ -80,6 +93,8 @@ namespace Codigo4.Editor
             public Material Floor, Wall, Counter, Accent, Uniform, Dark, Tile, Locker, Vest, Skin, LedRec, LedStandby, LedGreen;
             public Material Asphalt, Marking, Ground, Glass, CarWhite, CarBlue, Steel, Tire, BuildingA, BuildingB;
             public Material BeaconOff, BeaconRed, BeaconBlue, Screen, Orange, Red;
+            public Material Lamp, Shelf, Cardboard, ColdWall, ShirtWhite, Apron, ShirtBlue, ClothDark;
+            public Material Route, BeaconGlow, Rain, Tracer;
         }
 
         internal static Material Mat(string name, Color color, float smoothness, bool force, Color? emission = null)
@@ -96,6 +111,33 @@ namespace Codigo4.Editor
                 material.EnableKeyword("_EMISSION");
                 material.SetColor("_EmissionColor", emission.Value);
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+            }
+            if (existing == null) AssetDatabase.CreateAsset(material, path);
+            else EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>Material sin iluminación (líneas, baliza, lluvia). Con <paramref name="transparent"/> mezcla con lo de atrás.</summary>
+        internal static Material UnlitMat(string name, Color color, bool force, bool transparent, bool particles = false)
+        {
+            var path = $"{MaterialsFolder}/{name}.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null && !force) return existing;
+
+            var shader = Shader.Find(particles ? "Universal Render Pipeline/Particles/Unlit" : "Universal Render Pipeline/Unlit");
+            var material = existing != null ? existing : new Material(shader);
+            material.shader = shader;
+            material.SetColor("_BaseColor", color);
+            if (transparent)
+            {
+                material.SetFloat("_Surface", 1f);
+                material.SetFloat("_Blend", 0f);
+                material.SetOverrideTag("RenderType", "Transparent");
+                material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                material.SetInt("_ZWrite", 0);
+                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             }
             if (existing == null) AssetDatabase.CreateAsset(material, path);
             else EditorUtility.SetDirty(material);
@@ -177,6 +219,30 @@ namespace Codigo4.Editor
             var beeper = root.AddComponent<BodycamBeeper>();
             var gear = root.AddComponent<AgentGear>();
             var sensor = root.AddComponent<InteractionSensor>();
+            root.AddComponent<PlayerVitals>();
+            var combat = root.AddComponent<AgentCombat>();
+
+            // Lo que lleva en la mano: la pistola y la pistola de electrochoque (se muestra la que tiene equipada).
+            var pistol = new GameObject("Pistola").transform;
+            pistol.SetParent(chest, false);
+            pistol.localPosition = new Vector3(0.2f, -0.2f, 0.72f);
+            Piece(pistol, "Corredera", new Vector3(0f, 0.03f, 0.06f), new Vector3(0.04f, 0.05f, 0.2f), m.Dark);
+            Piece(pistol, "Empuñadura", new Vector3(0f, -0.05f, -0.01f), new Vector3(0.04f, 0.11f, 0.05f), m.Dark).transform.localRotation = Quaternion.Euler(15f, 0f, 0f);
+            pistol.gameObject.SetActive(false);
+            var stun = new GameObject("Electrochoque").transform;
+            stun.SetParent(chest, false);
+            stun.localPosition = new Vector3(0.2f, -0.2f, 0.72f);
+            Piece(stun, "Cuerpo", new Vector3(0f, 0.01f, 0.05f), new Vector3(0.05f, 0.07f, 0.16f), m.Orange);
+            Piece(stun, "Puntas", new Vector3(0f, 0.03f, 0.16f), new Vector3(0.04f, 0.02f, 0.05f), m.Steel);
+            Piece(stun, "Empuñadura", new Vector3(0f, -0.06f, -0.01f), new Vector3(0.04f, 0.1f, 0.05f), m.Dark).transform.localRotation = Quaternion.Euler(15f, 0f, 0f);
+            stun.gameObject.SetActive(false);
+            foreach (var collider in new[] { pistol, stun })
+                foreach (var c in collider.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            var combatObject = new SerializedObject(combat);
+            combatObject.FindProperty("pistolVisual").objectReferenceValue = pistol.gameObject;
+            combatObject.FindProperty("stunGunVisual").objectReferenceValue = stun.gameObject;
+            combatObject.FindProperty("tracerMaterial").objectReferenceValue = m.Tracer;
+            combatObject.ApplyModifiedPropertiesWithoutUndo();
 
             var rigObject = new SerializedObject(rig);
             rigObject.FindProperty("firstPersonCamera").objectReferenceValue = first;
@@ -247,12 +313,16 @@ namespace Codigo4.Editor
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.50f, 0.52f, 0.58f);
+            RenderSettings.ambientLight = new Color(0.36f, 0.38f, 0.46f); // noche de lluvia: se ve, pero apagado
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.0042f;
+            RenderSettings.fogColor = new Color(0.10f, 0.12f, 0.17f);
 
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.05f, 0.07f, 0.12f);
+            camera.backgroundColor = new Color(0.07f, 0.09f, 0.14f);
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 300f;
             cameraObject.AddComponent<AudioListener>();
@@ -261,19 +331,22 @@ namespace Codigo4.Editor
 
             var sun = new GameObject("Luz").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 1.1f;
+            sun.intensity = 0.55f;
+            sun.color = new Color(0.70f, 0.78f, 1.0f); // luz de luna entre las nubes
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(52f, -28f, 0f);
 
             BuildReception(m);
             BuildArmory(m, data);
             BuildGarage(m);
-            BuildStreet(m);
+            BuildNeighborhood(m);
             BuildVehicles(m, data);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath));
             player.name = "Jugador";
             player.transform.SetPositionAndRotation(new Vector3(0f, 0.05f, -4.5f), Quaternion.identity);
+            BuildPatrolSystems(m, player);
+            BuildStationLights();
 
             var host = new GameObject("Turno").AddComponent<TurnSceneHost>();
             var hostObject = new SerializedObject(host);

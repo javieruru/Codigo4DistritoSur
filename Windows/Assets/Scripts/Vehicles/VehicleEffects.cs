@@ -20,6 +20,7 @@ namespace Codigo4.Vehicles
         [SerializeField] private Material lightOff;
         [SerializeField] private Material redOn;
         [SerializeField] private Material blueOn;
+        [SerializeField] private Light[] headlights = System.Array.Empty<Light>();
 
         private AudioSource _engine, _siren, _horn;
         private bool _redPhase;
@@ -31,6 +32,9 @@ namespace Codigo4.Vehicles
         /// <summary>Alguna de las luces de las balizas está encendida ahora (para pruebas y para mirar el parpadeo).</summary>
         public bool AnyBeaconLit { get; private set; }
 
+        /// <summary>Los faros delanteros están encendidos (se encienden con el motor).</summary>
+        public bool HeadlightsOn { get; private set; }
+
         public bool EngineAudioPlaying => _engine != null && _engine.isPlaying;
         public bool SirenAudioPlaying => _siren != null && _siren.isPlaying;
         public bool HornAudioPlaying => _horn != null && _horn.isPlaying;
@@ -41,6 +45,8 @@ namespace Codigo4.Vehicles
             _engine = NewSource("Motor", VehicleSoundKind.Engine, 0.5f);
             _siren = NewSource("Sirena", VehicleSoundKind.Siren, 1f);
             _horn = NewSource("Bocina", VehicleSoundKind.Horn, 0.9f);
+            foreach (var light in headlights)
+                if (light != null) light.enabled = false;
             ApplyLights();
         }
 
@@ -90,9 +96,18 @@ namespace Codigo4.Vehicles
         /// <summary>El motor suena mientras está encendido; el tono sube con la velocidad.</summary>
         public void SetEngine(bool on, float speedKmh)
         {
+            SetHeadlights(on);
             if (_engine == null) return;
             _engine.pitch = 0.8f + Mathf.Clamp(speedKmh, 0f, 160f) / 160f * 1.4f;
             Loop(_engine, on);
+        }
+
+        private void SetHeadlights(bool on)
+        {
+            if (HeadlightsOn == on) return;
+            HeadlightsOn = on;
+            foreach (var light in headlights)
+                if (light != null) light.enabled = on;
         }
 
         private static void Loop(AudioSource source, bool on)

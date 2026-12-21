@@ -147,7 +147,7 @@ namespace Codigo4.Tests
         {
             yield return EnterTurn();
 
-            foreach (var name in new[] { "Comisaria_Armeria", "Terminal_Armeria", "Comisaria_Garaje", "Calle_Prueba", "Patrullero", "Camioneta" })
+            foreach (var name in new[] { "Comisaria_Armeria", "Terminal_Armeria", "Comisaria_Garaje", "Barrio_Puerto_Sur", "Patrullero", "Camioneta" })
                 Assert.IsNotNull(GameObject.Find(name), $"Falta {name}.");
 
             var terminal = Object.FindAnyObjectByType<ArmoryTerminal>();

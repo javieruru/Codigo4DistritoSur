@@ -14,19 +14,22 @@ namespace Codigo4.Core
         public const string Armory = "Armería";
         public const string Garage = "Garaje";
         public const string Street = "Calle";
+        public const string Store = "Supermercado La Esquina";
 
         // Cotas de la maqueta (metros). El constructor de la escena usa los mismos números.
         public const float ReceptionHalfX = 8.15f, ReceptionHalfZ = 6.15f;
         public const float CorridorEndX = 15.0f, CorridorHalfZ = 1.4f;
         public const float WingEndX = 14.9f, WingFarZ = 8.65f;
         public const float GarageEndX = 33.65f, GarageHalfZ = 7.15f;
+        public const float StoreX0 = 148f, StoreX1 = 182f, StoreZ0 = 17.5f, StoreZ1 = 50f;
 
         public static string Name(Vector3 position)
         {
             var x = position.x;
             var z = position.z;
 
-            if (x > GarageEndX) return Street;
+            if (x > GarageEndX)
+                return x >= StoreX0 && x <= StoreX1 && z >= StoreZ0 && z <= StoreZ1 ? Store : Street;
             if (x >= CorridorEndX) return Mathf.Abs(z) <= GarageHalfZ ? Garage : Street;
             if (x >= ReceptionHalfX)
             {

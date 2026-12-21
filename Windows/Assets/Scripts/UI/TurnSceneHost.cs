@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Codigo4.Core;
 using Codigo4.Distribution;
 using Codigo4.Input;
+using Codigo4.Patrol;
 using Codigo4.Player;
 using Codigo4.Vehicles;
 using UnityEngine;
@@ -85,6 +86,7 @@ namespace Codigo4.UI
             _cancel = LocalControls.Map(ControlNames.Maps.UI).FindAction(ControlNames.UI.Cancel, true);
 
             BuildHud();
+            if (CaseDirector.Current != null && GetComponent<PatrolHud>() == null) gameObject.AddComponent<PatrolHud>();
             if (player != null)
             {
                 _sensor = player.GetComponent<InteractionSensor>();
@@ -279,8 +281,8 @@ namespace Codigo4.UI
             info.raycastTarget = false;
             info.rectTransform.anchorMin = info.rectTransform.anchorMax = new Vector2(0, 0.5f);
             info.rectTransform.pivot = new Vector2(0, 0.5f);
-            info.rectTransform.sizeDelta = new Vector2(640, 560);
-            info.rectTransform.anchoredPosition = new Vector2(24, -40);
+            info.rectTransform.sizeDelta = new Vector2(640, 500);
+            info.rectTransform.anchoredPosition = new Vector2(24, -90);
             _infoPanel = info.gameObject;
             _infoTitle = Row("Titulo", info.transform, 28, UiKit.Accent, 14, FontStyle.Bold);
             _infoBody = UiKit.Label("Cuerpo", info.transform, string.Empty, 25, UiKit.Text, TextAnchor.UpperLeft, wrap: true);
@@ -389,7 +391,7 @@ namespace Codigo4.UI
             // Lugar: sale de la posición del agente.
             if (player != null) {
                 var place = Places.Name(player.transform.position);
-                _placeLabel.text = place == Places.Street ? $"{place}  ·  Puerto Sur" : $"{place}  ·  Comisaría del Distrito Sur";
+                _placeLabel.text = place == Places.Street || place == Places.Store ? $"{place}  ·  Puerto Sur" : $"{place}  ·  Comisaría del Distrito Sur";
             }
 
             // Equipo (y, sentado, datos del vehículo).

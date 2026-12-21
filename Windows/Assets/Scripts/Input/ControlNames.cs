@@ -31,6 +31,11 @@ namespace Codigo4.Input
             public const string Objectives = "Objectives";       // Tab
             public const string OrderWheel = "OrderWheel";       // Q (órdenes a los compañeros)
             public const string Challenge = "Challenge";         // F (voz de alto)
+            public const string Gps = "Gps";                     // G (encender o quitar el GPS)
+            public const string Fire = "Fire";                   // clic izquierdo (usar lo que lleva en la mano)
+            public const string Reload = "Reload";               // R
+            public const string EquipLessLethal = "EquipLessLethal"; // 1 (herramienta menos letal; otra vez la guarda)
+            public const string EquipFirearm = "EquipFirearm";   // 2 (arma de fuego; otra vez la guarda)
             public const string Pause = "Pause";                 // Esc (el prompt no fija tecla para pausar: elección provisoria)
         }
 
@@ -52,6 +57,7 @@ namespace Codigo4.Input
             public const string Radio = "Radio";                 // T
             public const string Objectives = "Objectives";       // Tab
             public const string OrderWheel = "OrderWheel";       // Q
+            public const string Gps = "Gps";                     // G
             public const string Pause = "Pause";                 // Esc
         }
 

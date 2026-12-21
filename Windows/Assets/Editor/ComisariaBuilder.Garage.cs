@@ -247,36 +247,6 @@ namespace Codigo4.Editor
             }
         }
 
-        // ── Calle ──
-
-        /// <summary>Una avenida recta frente al garaje con edificios a los costados. Sirve para probar el manejo; no es el barrio final.</summary>
-        private static void BuildStreet(Materials m)
-        {
-            var root = new GameObject("Calle_Prueba").transform;
-
-            Block(root, "Terreno", new Vector3(100f, -0.25f, 0f), new Vector3(400f, 0.4f, 400f), m.Ground);
-            Block(root, "Avenida", new Vector3(86.8f, -0.1f, 0f), new Vector3(106.7f, 0.2f, 28f), m.Asphalt);
-            Block(root, "Vereda_Norte", new Vector3(86.8f, 0.06f, 15.5f), new Vector3(106.7f, 0.12f, 3f), m.Floor);
-            Block(root, "Vereda_Sur", new Vector3(86.8f, 0.06f, -15.5f), new Vector3(106.7f, 0.12f, 3f), m.Floor);
-
-            Block(root, "Linea_Borde_Norte", new Vector3(86.8f, 0.006f, 12.6f), new Vector3(106.7f, 0.012f, 0.15f), m.Marking);
-            Block(root, "Linea_Borde_Sur", new Vector3(86.8f, 0.006f, -12.6f), new Vector3(106.7f, 0.012f, 0.15f), m.Marking);
-            for (var x = 38f; x < 138f; x += 8f)
-                Block(root, "Linea_Central", new Vector3(x, 0.006f, 0f), new Vector3(4f, 0.012f, 0.2f), m.Marking);
-
-            // Edificios a ambos lados: dan referencia de velocidad y de distancia.
-            var heights = new[] { 14f, 9f, 18f, 11f, 16f, 8f };
-            for (var i = 0; i < heights.Length; i++)
-            {
-                var x = 46f + i * 17f;
-                var material = i % 2 == 0 ? m.BuildingA : m.BuildingB;
-                Block(root, $"Edificio_N{i + 1}", new Vector3(x, heights[i] / 2f, 24f), new Vector3(13f, heights[i], 12f), material);
-                Block(root, $"Edificio_S{i + 1}", new Vector3(x + 5f, heights[heights.Length - 1 - i] / 2f, -24f), new Vector3(13f, heights[heights.Length - 1 - i], 12f), i % 2 == 0 ? m.BuildingB : m.BuildingA);
-            }
-
-            Block(root, "Barrera_Final", new Vector3(140.5f, 0.6f, 0f), new Vector3(1f, 1.2f, 28f), m.Accent);
-        }
-
         // ── Vehículos ──
 
         private sealed class VehicleSpec
@@ -411,8 +381,31 @@ namespace Codigo4.Editor
             exitPoint.localPosition = new Vector3(-halfW - 0.6f, 0f, v.SeatZ);
             exitPoint.localRotation = Quaternion.Euler(0f, 90f, 0f); // mira hacia el vehículo
 
+            // Faros: dos focos hacia adelante; se encienden con el motor.
+            var lights = new List<Light>();
+            foreach (var side in new[] { -1f, 1f })
+            {
+                var lamp = new GameObject(side < 0 ? "Foco_I" : "Foco_D");
+                lamp.transform.SetParent(root.transform, false);
+                lamp.transform.localPosition = new Vector3(side * (halfW - 0.3f), v.HoodTopY - 0.12f, halfL + 0.05f);
+                lamp.transform.localRotation = Quaternion.Euler(4f, 0f, 0f);
+                var spot = lamp.AddComponent<Light>();
+                spot.type = LightType.Spot;
+                spot.range = 38f;
+                spot.spotAngle = 62f;
+                spot.innerSpotAngle = 28f;
+                spot.intensity = 6f;
+                spot.color = new Color(1f, 0.96f, 0.85f);
+                spot.shadows = LightShadows.None;
+                spot.enabled = false;
+                lights.Add(spot);
+            }
+
             var effects = root.AddComponent<VehicleEffects>();
             var effectsObject = new SerializedObject(effects);
+            var headlightList = effectsObject.FindProperty("headlights");
+            headlightList.arraySize = lights.Count;
+            for (var i = 0; i < lights.Count; i++) headlightList.GetArrayElementAtIndex(i).objectReferenceValue = lights[i];
             SetRenderers(effectsObject.FindProperty("redLights"), red1, red2);
             SetRenderers(effectsObject.FindProperty("blueLights"), blue1, blue2);
             effectsObject.FindProperty("lightOff").objectReferenceValue = m.BeaconOff;

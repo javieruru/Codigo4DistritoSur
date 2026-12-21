@@ -17,7 +17,7 @@ namespace Codigo4.UI
     /// NO prueba el teclado físico: eso se cubre con las pruebas de PlayMode con un teclado simulado.
     /// <c>--c4-shots=&lt;carpeta&gt;</c> elige dónde dejar las capturas.
     /// </summary>
-    public sealed class SelfTestRunner : MonoBehaviour
+    public sealed partial class SelfTestRunner : MonoBehaviour
     {
         private string _shots;
         private bool _failed;
@@ -90,6 +90,7 @@ namespace Codigo4.UI
 
             yield return VestuarioSequence(player);
             yield return ArmoryAndGarageSequence(player);
+            yield return PatrolSequence(player);
             Finish();
         }
 

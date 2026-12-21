@@ -262,13 +262,14 @@ namespace Codigo4.UI
             {
                 ControlNames.OnFoot.Move, ControlNames.OnFoot.Look, ControlNames.OnFoot.Interact, ControlNames.OnFoot.ToggleView,
                 ControlNames.OnFoot.ToggleBodycam, ControlNames.OnFoot.Map, ControlNames.OnFoot.Radio, ControlNames.OnFoot.Objectives,
-                ControlNames.OnFoot.OrderWheel, ControlNames.OnFoot.Challenge, ControlNames.OnFoot.Pause,
+                ControlNames.OnFoot.OrderWheel, ControlNames.OnFoot.Challenge, ControlNames.OnFoot.Gps, ControlNames.OnFoot.Fire,
+                ControlNames.OnFoot.Reload, ControlNames.OnFoot.EquipLessLethal, ControlNames.OnFoot.EquipFirearm, ControlNames.OnFoot.Pause,
             });
             ControlsTable(row, "En vehículo", ControlNames.Maps.Vehicle, new[]
             {
                 ControlNames.Vehicle.Move, ControlNames.Vehicle.Look, ControlNames.Vehicle.Interact, ControlNames.Vehicle.EngineToggle,
                 ControlNames.Vehicle.Handbrake, ControlNames.Vehicle.Lights, ControlNames.Vehicle.Siren, ControlNames.Vehicle.Horn,
-                ControlNames.Vehicle.ToggleDashcam,
+                ControlNames.Vehicle.ToggleDashcam, ControlNames.Vehicle.Gps,
             });
 
             AddButton(MenuScreen.Controls, column, "Btn_Volver", "Volver", () => Show(MenuScreen.Settings));

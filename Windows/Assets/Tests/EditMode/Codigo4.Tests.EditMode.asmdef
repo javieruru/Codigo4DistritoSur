@@ -8,6 +8,7 @@
         "Codigo4.Input",
         "Codigo4.Player",
         "Codigo4.Vehicles",
+        "Codigo4.Patrol",
         "Codigo4.Editor",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",

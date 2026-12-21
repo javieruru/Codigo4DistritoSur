@@ -32,6 +32,12 @@ namespace Codigo4.Core
             if (realSeconds > 0d && !double.IsNaN(realSeconds) && !double.IsInfinity(realSeconds)) TotalSeconds += realSeconds * TimeScale;
         }
 
+        /// <summary>Adelanta el reloj hasta esa hora (nunca lo atrasa). Sirve para que un aviso del guion suene a la hora escrita.</summary>
+        public void JumpForwardTo(double totalSeconds)
+        {
+            if (totalSeconds > TotalSeconds) TotalSeconds = totalSeconds;
+        }
+
         public static GameClock StartNew(double startSeconds = DefaultStartSeconds)
         {
             Current = new GameClock(startSeconds);

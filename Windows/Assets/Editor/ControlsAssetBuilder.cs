@@ -54,6 +54,11 @@ namespace Codigo4.Editor
             Key(foot, ControlNames.OnFoot.Objectives, "tab");
             Key(foot, ControlNames.OnFoot.OrderWheel, "q");
             Key(foot, ControlNames.OnFoot.Challenge, "f");
+            Key(foot, ControlNames.OnFoot.Gps, "g");
+            Key(foot, ControlNames.OnFoot.Reload, "r");
+            Key(foot, ControlNames.OnFoot.EquipLessLethal, "1");
+            Key(foot, ControlNames.OnFoot.EquipFirearm, "2");
+            foot.AddAction(ControlNames.OnFoot.Fire, InputActionType.Button).AddBinding("<Mouse>/leftButton", groups: Kbm);
             Key(foot, ControlNames.OnFoot.Pause, "escape");
 
             // ── Vehículo ──
@@ -73,6 +78,7 @@ namespace Codigo4.Editor
             Key(car, ControlNames.Vehicle.Radio, "t");
             Key(car, ControlNames.Vehicle.Objectives, "tab");
             Key(car, ControlNames.Vehicle.OrderWheel, "q");
+            Key(car, ControlNames.Vehicle.Gps, "g");
             Key(car, ControlNames.Vehicle.Pause, "escape");
 
             // ── Interfaz (nombres del InputSystemUIInputModule) ──
