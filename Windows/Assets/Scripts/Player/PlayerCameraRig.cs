@@ -10,7 +10,9 @@ namespace Codigo4.Player
     /// Vistas del jugador local con Cinemachine: una cámara virtual por vista y una sola cámara real
     /// (la del Brain). Cambiar de vista solo cambia cuál cámara virtual tiene prioridad: no pausa el juego
     /// ni toca el movimiento ni la grabación. A pie existen primera persona, tercera persona y bodycam (solo si se la lleva
-    /// puesta); dashcam y vistas del vehículo vienen con el patrullero.
+    /// puesta). Dentro de un vehículo se suman la dashcam, la vista externa que sigue al vehículo y la del capó; la
+    /// primera persona y la bodycam son las mismas del agente, que va sentado. La última vista a pie y la última en
+    /// vehículo se recuerdan por separado.
     /// </summary>
     public sealed class PlayerCameraRig : MonoBehaviour
     {
@@ -35,6 +37,7 @@ namespace Codigo4.Player
         private AgentGear _gear;
         private BodycamLensEffects _lens;
         private float _chestPitch;
+        private CinemachineCamera _vehicleDash, _vehicleChase, _vehicleHood;
 
         public ViewContext Context { get; set; } = ViewContext.OnFoot;
 
@@ -84,7 +87,8 @@ namespace Codigo4.Player
         private void LateUpdate()
         {
             if (chest == null || _controller == null) return;
-            var target = _controller.Pitch * ChestPitchFollow;
+            // Sentado, la cámara del pecho mira siempre al frente del vehículo (va sujeta al chaleco, no a la cabeza).
+            var target = Context == ViewContext.Vehicle ? 0f : _controller.Pitch * ChestPitchFollow;
             _chestPitch = Mathf.Lerp(_chestPitch, target, 1f - Mathf.Exp(-ChestPitchSharpness * Time.deltaTime));
             chest.localRotation = Quaternion.Euler(_chestPitch, 0f, 0f);
         }
@@ -105,6 +109,31 @@ namespace Codigo4.Player
             if (_thirdPerson != null) _thirdPerson.CameraDistance = Mathf.Clamp(distance, LocalSettings.MinThirdPersonDistance, LocalSettings.MaxThirdPersonDistance);
         }
 
+        /// <summary>El agente se sentó en un vehículo: pasan a valer las vistas del vehículo y se muestra la última que usó ahí.</summary>
+        public void EnterVehicle(CinemachineCamera dashcam, CinemachineCamera chase, CinemachineCamera hood)
+        {
+            _vehicleDash = dashcam;
+            _vehicleChase = chase;
+            _vehicleHood = hood;
+            Context = ViewContext.Vehicle;
+            _state ??= LocalSettingsStore.Current.ToViewState();
+            Show(Resolve(_state.Current(Context, BodycamWorn)));
+            SyncState();
+        }
+
+        /// <summary>El agente se bajó: vuelven las vistas a pie y la última que usó caminando.</summary>
+        public void LeaveVehicle()
+        {
+            Prioritize(_vehicleDash, false);
+            Prioritize(_vehicleChase, false);
+            Prioritize(_vehicleHood, false);
+            _vehicleDash = _vehicleChase = _vehicleHood = null;
+            Context = ViewContext.OnFoot;
+            _state ??= LocalSettingsStore.Current.ToViewState();
+            Show(Resolve(_state.Current(Context, BodycamWorn)));
+            SyncState();
+        }
+
         private void OnGearChanged() => SetBodycamWorn(_gear.Equipment.BodycamWorn);
 
         private void SetBodycamWorn(bool worn)
@@ -120,13 +149,19 @@ namespace Codigo4.Player
             if (leavingBodycam) Persist();
         }
 
-        /// <summary>Vistas que todavía no tienen cámara propia (o no están disponibles) caen en la primera persona.</summary>
-        private CameraView Resolve(CameraView view) => view switch
+        /// <summary>Las vistas que no existen en este contexto o no tienen cámara (o la bodycam sin llevarla) caen en la primera persona.</summary>
+        private CameraView Resolve(CameraView view)
         {
-            CameraView.ThirdPerson => CameraView.ThirdPerson,
-            CameraView.Bodycam when BodycamWorn && bodycamCamera != null => CameraView.Bodycam,
-            _ => CameraView.FirstPerson,
-        };
+            var inVehicle = Context == ViewContext.Vehicle;
+            return view switch
+            {
+                CameraView.ThirdPerson when !inVehicle || _vehicleChase != null => CameraView.ThirdPerson,
+                CameraView.Dashcam when inVehicle && _vehicleDash != null => CameraView.Dashcam,
+                CameraView.Hood when inVehicle && _vehicleHood != null => CameraView.Hood,
+                CameraView.Bodycam when BodycamWorn && bodycamCamera != null => CameraView.Bodycam,
+                _ => CameraView.FirstPerson,
+            };
+        }
 
         /// <summary>Que el estado recordado coincida con lo que realmente se está mostrando.</summary>
         private void SyncState()
@@ -145,15 +180,21 @@ namespace Codigo4.Player
         private void Show(CameraView view)
         {
             CurrentView = view;
+            var inVehicle = Context == ViewContext.Vehicle;
             Prioritize(firstPersonCamera, view == CameraView.FirstPerson);
-            Prioritize(thirdPersonCamera, view == CameraView.ThirdPerson);
+            Prioritize(thirdPersonCamera, !inVehicle && view == CameraView.ThirdPerson);
             Prioritize(bodycamCamera, view == CameraView.Bodycam);
+            Prioritize(_vehicleDash, inVehicle && view == CameraView.Dashcam);
+            Prioritize(_vehicleChase, inVehicle && view == CameraView.ThirdPerson);
+            Prioritize(_vehicleHood, inVehicle && view == CameraView.Hood);
 
-            var shadowMode = view == CameraView.ThirdPerson ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+            // El cuerpo solo se ve en la tercera persona a pie; sentado, las ventanillas no dejan verlo.
+            var shadowMode = !inVehicle && view == CameraView.ThirdPerson ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
             foreach (var body in bodyRenderers)
                 if (body != null) body.shadowCastingMode = shadowMode;
 
-            if (_lens != null) _lens.SetActive(view == CameraView.Bodycam && LocalSettingsStore.Current.bodycamLensEffects);
+            var throughLens = view == CameraView.Bodycam || (inVehicle && view == CameraView.Dashcam);
+            if (_lens != null) _lens.SetActive(throughLens && LocalSettingsStore.Current.bodycamLensEffects);
 
             ViewChanged?.Invoke(view);
         }

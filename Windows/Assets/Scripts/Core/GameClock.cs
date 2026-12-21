@@ -43,6 +43,19 @@ namespace Codigo4.Core
         /// <summary>Segundos del turno, o 0 si todavía no empezó (por ejemplo, en pruebas sin escena).</summary>
         public static double NowOrZero => Current?.TotalSeconds ?? 0d;
 
+        /// <summary>
+        /// Día en que empieza el turno. Es una fecha **ficticia** del juego (no la del reloj de la computadora): así las capturas,
+        /// las pruebas y las grabaciones son siempre iguales.
+        /// </summary>
+        public static readonly DateTime StartDate = new DateTime(2026, 3, 14);
+
+        /// <summary>«aaaa-MM-dd» del día en que estamos: pasada la medianoche del juego, avanza al día siguiente.</summary>
+        public static string DateText(double totalSeconds)
+        {
+            var days = (int)Math.Floor(totalSeconds / SecondsPerDay);
+            return StartDate.AddDays(days).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         /// <summary>«HH:mm:ss» de unos segundos continuos. Pasada la medianoche vuelve a 00:00:00.</summary>
         public static string Format(double totalSeconds)
         {
@@ -53,12 +66,5 @@ namespace Codigo4.Core
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Current = null;
-    }
-
-    /// <summary>Datos de identificación que estampan las cámaras. Provisorios: más adelante saldrán del perfil del agente.</summary>
-    public static class AgentIdentity
-    {
-        public const string Callsign = "Unidad 4";
-        public const string BadgeId = "U4-0412";
     }
 }

@@ -5,6 +5,7 @@
         "Codigo4.Core",
         "Codigo4.Input",
         "Codigo4.Player",
+        "Codigo4.Vehicles",
         "Codigo4.UI",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework",

@@ -1,6 +1,7 @@
 using System.IO;
 using Codigo4.Core;
 using Codigo4.Player;
+using Codigo4.Vehicles;
 using Codigo4.UI;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -17,7 +18,7 @@ namespace Codigo4.Editor
     /// y la escena «Comisaria» con una recepción en bloques simples. Es una maqueta de prueba, NO la comisaría final.
     /// Solo crea lo que falta, para no ensuciar el control de versiones; «Regenerar» lo reescribe todo.
     /// </summary>
-    public static class ComisariaBuilder
+    public static partial class ComisariaBuilder
     {
         public const string ScenePath = "Assets/Scenes/Comisaria.unity";
         public const string PlayerPrefabPath = "Assets/Prefabs/Jugador.prefab";
@@ -49,17 +50,39 @@ namespace Codigo4.Editor
                 LedRec = Mat("LedRec", new Color(0.35f, 0.02f, 0.02f), 0.2f, force, new Color(4.0f, 0.12f, 0.12f)),
                 LedStandby = Mat("LedEspera", new Color(0.10f, 0.10f, 0.12f), 0.2f, force),
                 LedGreen = Mat("LedVerde", new Color(0.02f, 0.25f, 0.06f), 0.2f, force, new Color(0.15f, 2.4f, 0.4f)),
+                Asphalt = Mat("Asfalto", new Color(0.12f, 0.12f, 0.14f), 0.15f, force),
+                Marking = Mat("Marca", new Color(0.90f, 0.90f, 0.84f), 0.1f, force),
+                Ground = Mat("Terreno", new Color(0.22f, 0.26f, 0.20f), 0.05f, force),
+                Glass = Mat("Vidrio", new Color(0.10f, 0.16f, 0.22f), 0.9f, force),
+                CarWhite = Mat("PinturaBlanca", new Color(0.92f, 0.93f, 0.95f), 0.6f, force),
+                CarBlue = Mat("PinturaAzul", new Color(0.06f, 0.14f, 0.34f), 0.6f, force),
+                Steel = Mat("Metal", new Color(0.45f, 0.47f, 0.50f), 0.5f, force),
+                Tire = Mat("Cubierta", new Color(0.03f, 0.03f, 0.035f), 0.1f, force),
+                BuildingA = Mat("EdificioA", new Color(0.55f, 0.50f, 0.44f), 0.05f, force),
+                BuildingB = Mat("EdificioB", new Color(0.36f, 0.42f, 0.50f), 0.05f, force),
+                BeaconOff = Mat("BalizaApagada", new Color(0.15f, 0.15f, 0.18f), 0.6f, force),
+                BeaconRed = Mat("BalizaRoja", new Color(0.40f, 0.02f, 0.02f), 0.4f, force, new Color(6.0f, 0.2f, 0.2f)),
+                BeaconBlue = Mat("BalizaAzul", new Color(0.02f, 0.05f, 0.40f), 0.4f, force, new Color(0.2f, 0.5f, 6.0f)),
+                Screen = Mat("PantallaTableta", new Color(0.04f, 0.10f, 0.20f), 0.6f, force, new Color(0.3f, 1.2f, 2.4f)),
+                Orange = Mat("Naranja", new Color(0.95f, 0.40f, 0.05f), 0.2f, force),
+                Red = Mat("Rojo", new Color(0.75f, 0.08f, 0.08f), 0.3f, force),
             };
+            var data = BuildData(force);
 
             if (force || !File.Exists(PlayerPrefabPath)) BuildPlayerPrefab(materials);
-            if (force || !File.Exists(ScenePath)) BuildScene(materials);
+            if (force || !File.Exists(ScenePath)) BuildScene(materials, data);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
 
-        private sealed class Materials { public Material Floor, Wall, Counter, Accent, Uniform, Dark, Tile, Locker, Vest, Skin, LedRec, LedStandby, LedGreen; }
+        private sealed class Materials
+        {
+            public Material Floor, Wall, Counter, Accent, Uniform, Dark, Tile, Locker, Vest, Skin, LedRec, LedStandby, LedGreen;
+            public Material Asphalt, Marking, Ground, Glass, CarWhite, CarBlue, Steel, Tire, BuildingA, BuildingB;
+            public Material BeaconOff, BeaconRed, BeaconBlue, Screen, Orange, Red;
+        }
 
-        private static Material Mat(string name, Color color, float smoothness, bool force, Color? emission = null)
+        internal static Material Mat(string name, Color color, float smoothness, bool force, Color? emission = null)
         {
             var path = $"{MaterialsFolder}/{name}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -218,7 +241,7 @@ namespace Codigo4.Editor
 
         // ── Escena ──
 
-        private static void BuildScene(Materials m)
+        private static void BuildScene(Materials m, GameData data)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -243,6 +266,10 @@ namespace Codigo4.Editor
             sun.transform.rotation = Quaternion.Euler(52f, -28f, 0f);
 
             BuildReception(m);
+            BuildArmory(m, data);
+            BuildGarage(m);
+            BuildStreet(m);
+            BuildVehicles(m, data);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath));
             player.name = "Jugador";
@@ -262,7 +289,7 @@ namespace Codigo4.Editor
             var root = new GameObject("Comisaria_Recepcion").transform;
 
             Block(root, "Suelo", new Vector3(0f, -0.1f, 0f), new Vector3(16f, 0.2f, 12f), m.Floor);
-            Block(root, "Suelo_Pasillo", new Vector3(11.1f, -0.1f, 0f), new Vector3(6.2f, 0.2f, 2.5f), m.Floor);
+            Block(root, "Suelo_Pasillo", new Vector3(11.5f, -0.1f, 0f), new Vector3(7.0f, 0.2f, 2.5f), m.Floor);
 
             const float h = 3.2f;
             Block(root, "Pared_Norte", new Vector3(0f, h / 2, 6.15f), new Vector3(16.6f, h, 0.3f), m.Wall);
@@ -276,8 +303,10 @@ namespace Codigo4.Editor
             Block(root, "Pasillo_Pared_Norte_A", new Vector3(9.125f, h / 2, 1.4f), new Vector3(2.15f, h, 0.3f), m.Wall);
             Block(root, "Pasillo_Pared_Norte_B", new Vector3(13.35f, h / 2, 1.4f), new Vector3(3.1f, h, 0.3f), m.Wall);
             Block(root, "Dintel_Vestuario", new Vector3(11.0f, 2.8f, 1.4f), new Vector3(1.6f, 0.8f, 0.3f), m.Wall);
-            Block(root, "Pasillo_Pared_Sur", new Vector3(11.2f, h / 2, -1.4f), new Vector3(6.3f, h, 0.3f), m.Wall);
-            Block(root, "Pasillo_Fondo", new Vector3(14.25f, h / 2, 0f), new Vector3(0.3f, h, 2.5f), m.Accent);
+            // Pared sur del pasillo, con el hueco de la armería (x de 10,2 a 11,8). El pasillo sigue hasta la puerta del garaje.
+            Block(root, "Pasillo_Pared_Sur_A", new Vector3(9.125f, h / 2, -1.4f), new Vector3(2.15f, h, 0.3f), m.Wall);
+            Block(root, "Pasillo_Pared_Sur_B", new Vector3(13.35f, h / 2, -1.4f), new Vector3(3.1f, h, 0.3f), m.Wall);
+            Block(root, "Dintel_Armeria", new Vector3(11.0f, 2.8f, -1.4f), new Vector3(1.6f, 0.8f, 0.3f), m.Wall);
 
             BuildLockerRoom(m);
 
@@ -285,6 +314,8 @@ namespace Codigo4.Editor
             Sign(root, "Cartel_Comisaria", "COMISARÍA · DISTRITO SUR", new Vector3(0f, 2.2f, 5.88f), Quaternion.identity, 0.34f, Color.black);
             Sign(root, "Cartel_Vestuario_Recepcion", "VESTUARIO  >>", new Vector3(7.96f, 2.8f, 0f), Quaternion.Euler(0f, 90f, 0f), 0.26f, Color.black);
             Sign(root, "Cartel_Vestuario_Pasillo", "VESTUARIO", new Vector3(11.0f, 2.8f, 1.24f), Quaternion.identity, 0.26f, Color.black);
+            Sign(root, "Cartel_Armeria_Pasillo", "ARMERÍA", new Vector3(11.0f, 2.8f, -1.24f), Quaternion.Euler(0f, 180f, 0f), 0.26f, Color.black);
+            Sign(root, "Cartel_Garaje_Pasillo", "GARAJE  >>", new Vector3(14.7f, 2.9f, 0f), Quaternion.Euler(0f, 90f, 0f), 0.26f, Color.black);
 
             Block(root, "Mostrador", new Vector3(0f, 0.55f, 3.0f), new Vector3(5f, 1.1f, 0.8f), m.Counter);
             Block(root, "Escritorio", new Vector3(-3.2f, 0.375f, 4.7f), new Vector3(2f, 0.75f, 0.9f), m.Counter);

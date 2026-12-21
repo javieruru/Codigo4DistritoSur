@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Codigo4.Core;
 using Codigo4.Input;
 using UnityEngine;
@@ -22,7 +23,7 @@ namespace Codigo4.Player
         [SerializeField] private BodycamBeeper beeper;
 
         private PlayerController _player;
-        private InputAction _toggleBodycam;
+        private InputAction _toggleBodycam, _toggleBodycamInVehicle;
 
         public AgentEquipment Equipment { get; } = new();
 
@@ -37,8 +38,19 @@ namespace Codigo4.Player
         public bool VestVisible => vestVisual != null && vestVisual.activeSelf;
         public bool BodycamVisible => bodycamVisual != null && bodycamVisual.activeSelf;
 
+        /// <summary>Lo que retiró de la armería (null hasta que lo retire).</summary>
+        public Loadout Loadout { get; private set; }
+
         public event Action Changed;
         public event Action<string> Message;
+
+        /// <summary>Un objeto pide mostrar un detalle (título y líneas), por ejemplo el contenido del baúl.</summary>
+        public event Action<string, string> Info;
+
+        public event Action InfoCleared;
+
+        /// <summary>La terminal de la armería pide abrir la pantalla de selección con estas opciones.</summary>
+        public event Action<IReadOnlyList<EquipmentItemDefinition>> LoadoutRequested;
 
         private void Awake()
         {
@@ -48,6 +60,7 @@ namespace Codigo4.Player
         private void OnEnable()
         {
             _toggleBodycam = LocalControls.Map(ControlNames.Maps.OnFoot).FindAction(ControlNames.OnFoot.ToggleBodycam, true);
+            _toggleBodycamInVehicle = LocalControls.Map(ControlNames.Maps.Vehicle).FindAction(ControlNames.Vehicle.ToggleBodycam, true);
         }
 
         private void Start() => Apply();
@@ -55,7 +68,14 @@ namespace Codigo4.Player
         private void Update()
         {
             if (!_player.IsLocal) return;
-            if (LocalControls.Context == InputContext.OnFoot && _toggleBodycam.WasPressedThisFrame()) ToggleBodycamRecording();
+            // B vale igual a pie y dentro de un vehículo: la bodycam la lleva el agente, no el vehículo.
+            var pressed = LocalControls.Context switch
+            {
+                InputContext.OnFoot => _toggleBodycam.WasPressedThisFrame(),
+                InputContext.Vehicle => _toggleBodycamInVehicle.WasPressedThisFrame(),
+                _ => false,
+            };
+            if (pressed) ToggleBodycamRecording();
         }
 
         /// <summary>Etiqueta de la tecla de la bodycam según los controles actuales (por ejemplo «B»).</summary>
@@ -116,10 +136,26 @@ namespace Codigo4.Player
             return outcome;
         }
 
-        private void Say(string text)
+        /// <summary>Muestra un aviso corto al jugador (el HUD lo dibuja unos segundos).</summary>
+        public void Say(string text)
         {
             LastMessage = text;
             Message?.Invoke(text);
+        }
+
+        public void ShowInfo(string title, string body) => Info?.Invoke(title, body);
+
+        public void ClearInfo() => InfoCleared?.Invoke();
+
+        /// <summary>La terminal de la armería pide la pantalla de selección de equipo.</summary>
+        public void RequestLoadout(IReadOnlyList<EquipmentItemDefinition> options) => LoadoutRequested?.Invoke(options);
+
+        /// <summary>Confirma lo que se retiró de la armería.</summary>
+        public void SetLoadout(Loadout loadout)
+        {
+            Loadout = loadout;
+            Say($"Retiraste: {loadout.Summary}.");
+            Changed?.Invoke();
         }
 
         private void Apply()

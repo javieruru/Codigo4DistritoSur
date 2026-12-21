@@ -1,8 +1,11 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using Codigo4.Core;
+using Codigo4.Input;
 using Codigo4.Player;
+using Codigo4.Vehicles;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -26,6 +29,8 @@ namespace Codigo4.UI
             // El recorrido cambia de vista y de equipo: que no pise las preferencias del jugador real.
             LocalSettingsStore.PathOverride = Path.Combine(Path.GetTempPath(), "c4-selftest-" + Guid.NewGuid().ToString("N"), LocalSettingsStore.FileName);
             LocalSettingsStore.ReloadFromDisk();
+            LocalSettingsStore.Current.agentFirstName = "Ana"; // un nombre inventado para la captura: nunca el del jugador real
+            LocalSettingsStore.Current.agentLastName = "Prueba";
 
             foreach (var arg in Environment.GetCommandLineArgs())
                 if (arg.StartsWith("--c4-shots=", StringComparison.Ordinal)) _shots = arg.Substring("--c4-shots=".Length).Trim('"');
@@ -84,6 +89,7 @@ namespace Codigo4.UI
             Check(rig.CurrentView == CameraView.FirstPerson, "V vuelve a primera persona");
 
             yield return VestuarioSequence(player);
+            yield return ArmoryAndGarageSequence(player);
             Finish();
         }
 
@@ -166,6 +172,165 @@ namespace Codigo4.UI
             rig.ToggleView();
             yield return Wait(0.6f);
             Check(rig.CurrentView == CameraView.FirstPerson, "V vuelve a primera persona");
+        }
+
+        /// <summary>
+        /// Del vestuario a la armería (se retira el equipo), al garaje (se revisa el baúl), sube al patrullero, arranca,
+        /// prueba las vistas, maneja hasta la calle, frena y baja. Usa las mismas funciones que las teclas.
+        /// </summary>
+        private IEnumerator ArmoryAndGarageSequence(PlayerController player)
+        {
+            var rig = player.CameraRig;
+            var sensor = player.GetComponent<InteractionSensor>();
+            var gear = player.GetComponent<AgentGear>();
+            var host = FindAnyObjectByType<TurnSceneHost>();
+            Check(host != null, "Hay un HUD del turno");
+            if (host == null) yield break;
+
+            // Vestuario → pasillo → armería, frente a la terminal.
+            var ok = false;
+            yield return WalkRoute(player, result => ok = result, (11f, 3f), (11f, 0f), (11f, -3.9f));
+            Check(ok, "Llega caminando de la puerta del vestuario a la terminal de la armería");
+            if (!ok) yield break;
+            player.SetYaw(180f);
+            LookDown(player, 0f);
+            yield return Wait(0.4f);
+            Check(sensor.Prompt.Text == "Retirar el equipo reglamentario", $"Ante la terminal se ofrece retirar el equipo (aviso: «{sensor.Prompt.Text}»)");
+            Check(host.PlaceLine.StartsWith(Places.Armory, StringComparison.Ordinal), $"El HUD dice dónde está (lugar: «{host.PlaceLine}»)");
+            yield return Shot("15-armeria-terminal");
+
+            sensor.TryInteract();
+            yield return Wait(0.5f);
+            var screen = host.Armory;
+            Check(screen != null && LocalControls.Context == InputContext.UI, "Se abre la pantalla de la armería y los controles pasan a la interfaz");
+            if (screen == null) yield break;
+            var terminal = FindAnyObjectByType<ArmoryTerminal>();
+            screen.Select(terminal.Options.First(o => o.id == "electrochoque"));
+            Check(!screen.CanConfirm, "Con una sola ranura elegida no se puede confirmar");
+            screen.Select(terminal.Options.First(o => o.id == "pistola"));
+            Check(screen.CanConfirm, "Con las dos ranuras elegidas se puede confirmar");
+            yield return Wait(0.3f);
+            yield return Shot("16-pantalla-armeria");
+            screen.Confirm();
+            yield return Wait(0.4f);
+            Check(gear.Loadout != null && gear.Loadout.TotalRounds == 45, "El equipo queda a nombre del agente: electrochoque y pistola con 45 balas");
+            Check(LocalControls.Context == InputContext.OnFoot, "Al confirmar se vuelve a los controles a pie");
+            yield return Shot("17-equipo-retirado");
+
+            // Pasillo → garaje → atrás del patrullero: se revisa el baúl.
+            yield return WalkRoute(player, result => ok = result, (11f, -2.2f), (11f, 0f), (17f, 0f), (18.4f, -1.0f), (18.4f, -3.4f));
+            Check(ok, "Llega caminando de la armería al garaje y al baúl del patrullero");
+            if (!ok) yield break;
+            player.SetYaw(90f);
+            LookDown(player, 15f);
+            yield return Wait(0.5f);
+            Check(sensor.Prompt.Text == "Abrir el baúl", $"Detrás del patrullero se ofrece abrir el baúl (aviso: «{sensor.Prompt.Text}»)");
+            yield return Shot("18-garaje-baul");
+
+            var patrol = GameObject.Find("Patrullero").GetComponent<VehicleSeat>();
+            var storage = patrol.GetComponentInChildren<VehicleStorage>();
+            sensor.TryInteract();
+            yield return Wait(1.0f);
+            Check(storage.IsOpen && storage.OpenAmount > 0.99f, "El baúl se abre del todo");
+            Check(host.InfoVisible && host.InfoText.Contains("Esposas") && host.InfoText.Contains("Tableta"), "Se muestra lo que lleva (esposas, tableta con el plano, etc.)");
+            yield return Shot("19-baul-abierto");
+            sensor.TryInteract();
+            yield return Wait(0.8f);
+            Check(!storage.IsOpen && !host.InfoVisible, "Se cierra el baúl y se esconde el detalle");
+
+            // Hasta la puerta del conductor: subir.
+            yield return WalkRoute(player, result => ok = result, (18.4f, -1.0f), (22.0f, -1.5f));
+            Check(ok, "Llega caminando a la puerta del conductor");
+            if (!ok) yield break;
+            player.SetYaw(180f);
+            LookDown(player, 20f);
+            yield return Wait(0.5f);
+            Check(sensor.Prompt.Text == "Subir al patrullero (puerta del conductor)", $"Ante la puerta se ofrece subir (aviso: «{sensor.Prompt.Text}»)");
+            yield return Shot("20-puerta-del-conductor");
+
+            sensor.TryInteract();
+            yield return Wait(0.8f);
+            var vehicle = patrol.Vehicle;
+            Check(player.IsSeated && patrol.IsOccupied, "El agente queda sentado al volante");
+            Check(LocalControls.Context == InputContext.Vehicle && rig.Context == ViewContext.Vehicle, "Pasan a valer los controles y las vistas del vehículo");
+            Check(Camera.allCamerasCount == 1, $"Sigue habiendo una sola cámara real (hay {Camera.allCamerasCount})");
+            Check(FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude).Length == 1, "Y un solo AudioListener");
+            yield return Shot("21-sentado-primera-persona");
+
+            patrol.ToggleEngine();
+            yield return Wait(0.5f);
+            Check(vehicle.EngineOn && vehicle.State.DashcamRecording, "El motor arranca y la dashcam empieza a grabar sola");
+            Debug.Log($"[Código 4][selftest] Motor sonando en la fuente de audio: {vehicle.Effects.EngineAudioPlaying} (depende de que la máquina tenga salida de audio; no se puede oír desde acá).");
+
+            // Vistas dentro del vehículo: primera → dashcam → externa → bodycam (la lleva puesta) → capó → primera.
+            var expected = new[] { CameraView.Dashcam, CameraView.ThirdPerson, CameraView.Bodycam, CameraView.Hood, CameraView.FirstPerson };
+            var shots = new[] { "22-vista-dashcam", "23-vista-externa", "24-bodycam-en-el-vehiculo", "25-vista-capo", "26-primera-persona-de-nuevo" };
+            for (var i = 0; i < expected.Length; i++)
+            {
+                rig.ToggleView();
+                yield return Wait(0.9f);
+                Check(rig.CurrentView == expected[i], $"V pasa a {ViewRules.SpanishName(expected[i])} dentro del vehículo (vista actual: {rig.CurrentView})");
+                Check(Camera.allCamerasCount == 1, $"Una sola cámara real en {ViewRules.SpanishName(expected[i])}");
+                yield return Shot(shots[i]);
+            }
+
+            // Manejo: externa, balizas y sirena, acelera hasta salir a la calle y frena.
+            rig.ToggleView(); // dashcam
+            rig.ToggleView(); // externa
+            yield return Wait(0.8f);
+            patrol.ToggleLightbar();
+            patrol.ToggleSiren();
+            patrol.MoveOverride = new Vector2(0f, 1f);
+            yield return Wait(2.0f);
+            Check(vehicle.ForwardSpeed > 3f, $"Con W acelera ({vehicle.SpeedKmh:0} km/h)");
+            Check(vehicle.Effects.LightbarOn && vehicle.Effects.SirenOn, "Balizas y sirena encendidas");
+            Debug.Log($"[Código 4][selftest] Sirena sonando en la fuente de audio: {vehicle.Effects.SirenAudioPlaying}.");
+            yield return Shot("27-balizas-en-marcha");
+
+            var until = Time.realtimeSinceStartup + 9f;
+            while (vehicle.transform.position.x < 42f && Time.realtimeSinceStartup < until) yield return null;
+            Check(vehicle.transform.position.x >= 42f, $"Sale por el portón a la calle (x = {vehicle.transform.position.x:0.0})");
+            Check(Places.Name(vehicle.transform.position) == Places.Street, "Y el lugar pasa a ser la calle");
+            Check(Vector3.Dot(vehicle.transform.up, Vector3.up) > 0.9f, "Sin volcar");
+            yield return Shot("28-en-la-calle");
+
+            yield return Wait(1.0f);
+            patrol.MoveOverride = null;
+            patrol.HandbrakeOverride = true;
+            until = Time.realtimeSinceStartup + 8f;
+            while (!patrol.CanExit && Time.realtimeSinceStartup < until) yield return null;
+            Check(patrol.CanExit, $"Con el freno de mano se detiene ({vehicle.SpeedKmh:0.0} km/h)");
+            patrol.HandbrakeOverride = null;
+            patrol.ToggleLightbar();
+            patrol.ToggleSiren();
+
+            patrol.TryExit();
+            yield return Wait(0.6f);
+            Check(!player.IsSeated && !patrol.IsOccupied, "Detenido, el agente baja");
+            Check(LocalControls.Context == InputContext.OnFoot && rig.Context == ViewContext.OnFoot, "Vuelven los controles y las vistas a pie");
+            Check(!vehicle.EngineOn && vehicle.State.Handbrake, "Al bajar el motor queda apagado y con freno de mano");
+            Check(vehicle.State.DashcamRecording, "La dashcam sigue grabando");
+            Check(host.PlaceLine.StartsWith(Places.Street, StringComparison.Ordinal), $"El HUD dice que está en la calle (lugar: «{host.PlaceLine}»)");
+            yield return Shot("29-bajando-en-la-calle");
+        }
+
+        private static void LookDown(PlayerController player, float degrees) =>
+            player.ApplyLook(new Vector2(0f, (player.Pitch - degrees) * 10f));
+
+        private static IEnumerator WalkRoute(PlayerController player, Action<bool> done, params (float x, float z)[] points)
+        {
+            foreach (var (x, z) in points)
+            {
+                var ok = false;
+                yield return WalkTo(player, x, z, result => ok = result);
+                if (!ok)
+                {
+                    Debug.Log($"[Código 4][selftest] No llegó a ({x:0.0}; {z:0.0}): quedó en {player.transform.position}.");
+                    done(false);
+                    yield break;
+                }
+            }
+            done(true);
         }
 
         /// <summary>

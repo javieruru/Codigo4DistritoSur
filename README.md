@@ -6,7 +6,7 @@ Salís a recorrer Puerto Sur —una ciudad ficticia inspirada en Montevideo— c
 
 Hecho en **Unity 3D con C#** (URP, Input System, Cinemachine, Addressables y Netcode for GameObjects).
 
-> **Estado: desarrollo inicial.** Se está construyendo la **entrega A** (primer turno completo y actualizador). Hoy se puede: abrir el menú, entrar a un turno en solitario, caminar por una maqueta de la comisaría (recepción, pasillo y vestuario), abrir el casillero, ponerse el chaleco, retirar una bodycam de la base de carga, grabar con ella (pitido, luz REC) y alternar primera persona, tercera persona y bodycam. Todavía **no hay** armería, garaje, patrullero, radio, GPS, ciudad ni el caso de La Esquina, y la comisaría es una maqueta de bloques. Esta fase es **solo Windows 10 y 11 de 64 bits**. Android: *Próximamente*.
+> **Estado: desarrollo inicial.** Se está construyendo la **entrega A** (primer turno completo y actualizador). Hoy se puede: abrir el menú, entrar a un turno en solitario, caminar por una maqueta de la comisaría (recepción, pasillo, vestuario, armería y garaje), abrir el casillero, ponerse el chaleco, retirar una bodycam y grabar con ella, **retirar el equipo en la armería** (herramienta menos letal y arma), **revisar el baúl del patrullero o las puertas traseras de la camioneta policial**, **subir, arrancar, manejar y bajar** (balizas, sirena, bocina, dashcam) por una calle de prueba y alternar las vistas a pie y del vehículo (primera persona, tercera/externa, bodycam, dashcam, capó). Todavía **no hay** radio, GPS, ciudad ni el caso de La Esquina; el equipo retirado todavía no se puede usar; y todo es una maqueta de bloques con sonidos provisorios. Esta fase es **solo Windows 10 y 11 de 64 bits**. Android: *Próximamente*.
 
 ## Qué va a tener
 

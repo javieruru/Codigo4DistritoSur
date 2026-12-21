@@ -20,10 +20,15 @@ namespace Codigo4.Player
         private PlayerController _player;
         private AgentGear _gear;
         private InputAction _interact;
+        private bool _armed;
+        private float _suppressUntil;
 
         public Interactable Current { get; private set; }
         public InteractionPrompt Prompt { get; private set; }
         public float Range => range;
+
+        /// <summary>Ignora la tecla de interactuar durante unos segundos (por ejemplo, justo después de bajar de un vehículo con esa misma tecla).</summary>
+        public void Suppress(float seconds) => _suppressUntil = Mathf.Max(_suppressUntil, Time.unscaledTime + seconds);
 
         /// <summary>Etiqueta de la tecla de interactuar según los controles actuales (por ejemplo «E»).</summary>
         public string KeyLabel => _interact != null ? ControlLabels.Keys(_interact) : "E";
@@ -45,10 +50,20 @@ namespace Codigo4.Player
             if (!_player.IsLocal || LocalControls.Context != InputContext.OnFoot)
             {
                 SetCurrent(null);
+                _armed = false;
                 return;
             }
 
             Scan();
+
+            // Al volver a pie (por ejemplo, al bajar de un vehículo con E) la tecla sigue apretada unos cuadros: no debe
+            // contar como una acción nueva sobre lo que se está mirando.
+            if (!_armed)
+            {
+                _armed = !_interact.IsPressed();
+                return;
+            }
+            if (Time.unscaledTime < _suppressUntil) return;
             if (_interact.WasPressedThisFrame()) TryInteract();
         }
 

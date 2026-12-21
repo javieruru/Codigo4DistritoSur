@@ -7,6 +7,7 @@
         "Codigo4.UI",
         "Codigo4.Input",
         "Codigo4.Player",
+        "Codigo4.Vehicles",
         "Codigo4.Editor",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",

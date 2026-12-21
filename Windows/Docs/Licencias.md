@@ -6,7 +6,7 @@ Acá se registran los recursos de terceros que usa el juego: autor, enlace, lice
 |---|---|---|---|---|
 | *(todavía no se incorporaron recursos de terceros)* | | | | |
 
-Todo lo que hoy se ve y se oye es propio: la geometría provisoria (bloques) y los materiales están hechos en el proyecto, y los pitidos de la bodycam **se generan por cálculo** al jugar (`BeepSynth`), sin archivos de audio. El texto del juego usa la fuente integrada de Unity (`LegacyRuntime`), cubierta por las condiciones de Unity.
+Todo lo que hoy se ve y se oye es propio: la geometría provisoria (bloques) y los materiales están hechos en el proyecto, y los sonidos **se generan por cálculo** al jugar —los pitidos de la bodycam (`BeepSynth`) y el motor, la sirena y la bocina de los vehículos (`VehicleSynth`)—, sin archivos de audio. Son sonidos provisorios: la sirena real vendrá de un recurso con licencia (por Addressables) y se registrará acá. El logo del estampado de las cámaras (un escudo con un «4») **se dibuja por cálculo** (`BrandLogo`) y la marca «CENTINELA» es inventada: el juego no usa nombres, logos ni marcas de fabricantes reales de cámaras. El texto del juego usa la fuente integrada de Unity (`LegacyRuntime`), cubierta por las condiciones de Unity.
 
 
 ## Motor y paquetes

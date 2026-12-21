@@ -205,6 +205,24 @@ namespace Codigo4.UI
             var settings = LocalSettingsStore.Current;
             var column = NewScreen(MenuScreen.Settings, parent, 820, "Configuración", null);
 
+            // Nombre del agente: sale en el estampado de la bodycam y de la dashcam. Queda solo en el archivo local del jugador.
+            UiKit.Label("EtAgente", column, "Tu nombre de agente (aparece en la bodycam y la dashcam)", 24, UiKit.Muted, TextAnchor.MiddleLeft);
+            var names = UiKit.Rect("Nombres", column);
+            var namesLayout = names.gameObject.AddComponent<HorizontalLayoutGroup>();
+            namesLayout.spacing = 20;
+            namesLayout.childControlWidth = namesLayout.childControlHeight = true;
+            namesLayout.childForceExpandWidth = true;
+            namesLayout.childForceExpandHeight = false;
+            var namesElement = names.gameObject.AddComponent<LayoutElement>();
+            namesElement.preferredHeight = namesElement.minHeight = 56;
+            var preview = UiKit.Label("VistaPreviaAgente", column, string.Empty, 24, UiKit.Accent, TextAnchor.MiddleLeft);
+            void RefreshPreview() => preview.text = $"En la cámara se verá:  {AgentIdentity.StampName(LocalSettingsStore.Current)}";
+            RefreshPreview();
+            UiKit.TextField("Fld_Nombre", names, "Nombre", settings.agentFirstName, AgentIdentity.MaxNameLength,
+                v => { LocalSettingsStore.Current.agentFirstName = AgentIdentity.Clean(v); _settingsDirty = true; RefreshPreview(); });
+            UiKit.TextField("Fld_Apellido", names, "Apellido", settings.agentLastName, AgentIdentity.MaxNameLength,
+                v => { LocalSettingsStore.Current.agentLastName = AgentIdentity.Clean(v); _settingsDirty = true; RefreshPreview(); });
+
             UiKit.Label("EtSens", column, "Sensibilidad del mouse", 24, UiKit.Muted, TextAnchor.MiddleLeft);
             var first = UiKit.Slider("Sld_Sensibilidad", column, LocalSettings.MinSensitivity, LocalSettings.MaxSensitivity,
                 settings.mouseSensitivity, v => { LocalSettingsStore.Current.mouseSensitivity = v; _settingsDirty = true; });
@@ -217,7 +235,7 @@ namespace Codigo4.UI
             UiKit.Toggle("Tgl_InvertirY", column, "Invertir el eje vertical del mouse", settings.invertY,
                 v => { LocalSettingsStore.Current.invertY = v; _settingsDirty = true; });
 
-            UiKit.Toggle("Tgl_EfectoLenteBodycam", column, "Efecto de lente en la bodycam (viñeta y distorsión)", settings.bodycamLensEffects,
+            UiKit.Toggle("Tgl_EfectoLenteBodycam", column, "Efecto de lente en la bodycam y la dashcam (viñeta y distorsión)", settings.bodycamLensEffects,
                 v => { LocalSettingsStore.Current.bodycamLensEffects = v; _settingsDirty = true; });
 
             AddButton(MenuScreen.Settings, column, "Btn_VerControles", "Ver controles", () => Show(MenuScreen.Controls));

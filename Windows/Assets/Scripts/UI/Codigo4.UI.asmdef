@@ -6,6 +6,7 @@
         "Codigo4.Distribution",
         "Codigo4.Input",
         "Codigo4.Player",
+        "Codigo4.Vehicles",
         "Unity.InputSystem",
         "Unity.ugui"
     ],

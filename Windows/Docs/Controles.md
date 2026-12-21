@@ -1,12 +1,12 @@
 # Controles iniciales de Windows
 
-Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resources/Codigo4Controls.inputactions`): **a pie**, **vehículo** e **interfaz**. En cada momento hay un solo mapa activo (`LocalControls.SetContext`): en el menú, la interfaz; en el turno, a pie; en la pausa, la interfaz otra vez. Cerca de un objeto con el que se puede interactuar, el juego muestra abajo la acción disponible y su tecla (por ejemplo «E · Abrir casillero»); la tecla que se muestra es la efectiva, también si se reasignó. Hoy los únicos objetos son el casillero 04 y la base de carga de bodycams; puertas y asientos vienen después.
+Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resources/Codigo4Controls.inputactions`): **a pie**, **vehículo** e **interfaz**. En cada momento hay un solo mapa activo (`LocalControls.SetContext`): en el menú, la interfaz; en el turno, a pie; en la pausa, la interfaz otra vez. Cerca de un objeto con el que se puede interactuar, el juego muestra abajo la acción disponible y su tecla (por ejemplo «E · Abrir casillero»); la tecla que se muestra es la efectiva, también si se reasignó. Hoy los objetos son el casillero 04, la base de carga de bodycams, la terminal de la armería, el baúl (o las puertas traseras) de cada vehículo y la puerta del conductor.
 
 | Tecla | Acción | A pie | Vehículo |
 |---|---|:-:|:-:|
 | W A S D | Caminar / acelerar, frenar y girar | ✔ | ✔ |
 | Mouse | Mirar | ✔ | ✔ |
-| E | Interactuar, abrir el baúl; subir o bajar con el vehículo detenido | ✔ | ✔ |
+| E | Interactuar, abrir el baúl; subir al vehículo; bajar (solo con el vehículo detenido) | ✔ | ✔ (bajar) |
 | I | Encender o apagar el motor | | ✔ |
 | Espacio | Freno de mano | | ✔ |
 | L | Balizas policiales | | ✔ |
@@ -14,7 +14,7 @@ Las teclas viven en tres mapas separados del Input System (`Windows/Assets/Resou
 | H | Bocina (**tecla provisoria**: el diseño pide bocina pero no fija la tecla) | | ✔ |
 | V | Cambiar de vista | ✔ | ✔ |
 | B | Iniciar o detener la bodycam | ✔ | ✔ |
-| J | Controlar la dashcam | | ✔ |
+| J | Controlar la dashcam (se enciende sola al arrancar el motor) | | ✔ |
 | M | Mapa | ✔ | ✔ |
 | T | Radio y avisos | ✔ | ✔ |
 | Tab | Objetivos | ✔ | ✔ |
@@ -26,17 +26,33 @@ En la interfaz: flechas o W A S D para navegar, Enter para aceptar, Esc para vol
 
 ## Qué hacen hoy las teclas
 
-Solo las del agente a pie, en la maqueta de la comisaría (recepción, pasillo y vestuario):
+### A pie (comisaría: recepción, pasillo, vestuario, armería y garaje; y una calle de prueba)
 
 - **W A S D** caminan (3,2 m/s, con gravedad y colisión) y el **mouse** gira el cuerpo y la cabeza, con tope vertical de ±80°.
 - **V** alterna las vistas sin pausar el juego: primera persona, tercera persona y, **solo con la bodycam puesta**, la vista de bodycam. La última vista a pie se guarda en `settings.json` y se recupera al volver a entrar (si era la bodycam y todavía no la llevás puesta, se arranca en primera persona; ponerse la bodycam no cambia la cámara sola).
-- **E** interactúa con lo que mirás a menos de 2,4 m (una pared en medio lo tapa):
+- **E** interactúa con lo que mirás a menos de 2,4 m (una pared en medio lo tapa; las zonas de las puertas de los vehículos quedan a la altura de la cintura: **mirá un poco hacia abajo**):
   - *Casillero 04*: abrir → tomar el chaleco (una sola vez) → cerrar.
   - *Base de carga de bodycams*: retirar una (hace falta llevar el chaleco puesto: se engancha en el pecho) o, con una puesta, devolverla. Devolverla corta la grabación y, si estabas mirando por ella, vuelve a primera persona.
-- **B** inicia o detiene la grabación de la bodycam. Suena un pitido (dos tonos cortos al empezar, uno largo y grave al parar), se enciende la luz roja del chasis y, mirando por la bodycam, el estampado muestra hora del juego, agente y **REC solo si graba**. Sin bodycam puesta, avisa y no hace nada. **La vista y la grabación son independientes**: cambiar de vista no corta la grabación y grabar no cambia la vista.
+  - *Terminal de la armería*: abre la pantalla de retiro de equipo. Hay que elegir **una herramienta menos letal** (electrochoque, gas pimienta o bastón) **y un arma** (la pistola reglamentaria o «sin arma de fuego»); recién entonces se habilita «Confirmar y retirar». **Esc** cancela sin retirar nada. Se puede volver a la terminal y cambiar el equipo. **Hoy el equipo solo queda registrado a nombre del agente (y se muestra en el panel de abajo): todavía no se puede usar ni disparar.**
+  - *Baúl del patrullero / puertas traseras de la camioneta*: abrir muestra lo que llevan (soportes para armas, chalecos, escudo, botiquines, linternas, esposas y la tableta con el plano y los datos de la central; la camioneta lleva más y una camilla) y cerrar lo esconde. No se abre con el vehículo en movimiento. Lo que hay adentro **no se puede tomar todavía**.
+  - *Puerta del conductor*: «Subir al patrullero» / «Subir a la camioneta policial».
+- **B** inicia o detiene la grabación de la bodycam. Suena un pitido (dos tonos cortos al empezar, uno largo y grave al parar), se enciende la luz roja del chasis y, mirando por la bodycam, el estampado muestra —como una cámara corporal real— la fecha, la hora y el huso (`2026-03-14 22:15:00 -0300`), tu nombre de agente con el equipo y la serie (`B. ROLDÁN   CENTINELA BODY 1 U4-0412`), el logo de la marca en la esquina y **REC solo si graba**. El nombre sale de lo que escribas en *Configuración → Tu nombre de agente* (nombre y apellido; se muestra la inicial y el apellido en mayúsculas; sin nombre cargado dice «AGENTE»). Se guarda **solo en tu `settings.json` local**: no viaja con el juego ni con el repositorio. La marca («CENTINELA»), el logo y la fecha (14/03/2026, ficticia) son inventados: no se usan nombres ni logos de fabricantes reales. Sin bodycam puesta, avisa y no hace nada. **La vista y la grabación son independientes**: cambiar de vista no corta la grabación y grabar no cambia la vista.
 - **Esc** pausa (en solitario detiene el mundo, incluido el reloj del juego) y libera el cursor. Con la pausa abierta, E y B no hacen nada.
 
-Las demás teclas (M, T, Tab, Q, F y todas las del vehículo) existen en el mapa pero **todavía no hacen nada**: no hay mapa, radio, objetivos ni vehículo.
+### Al volante (patrullero y camioneta policial)
+
+- **I** enciende o apaga el motor. Al arrancar se suelta el freno de mano y **la dashcam empieza a grabar sola**; apagar el motor **no** la corta.
+- **W / S** aceleran y frenan; **S** con el vehículo casi detenido pone marcha atrás (más suave). **A / D** giran (a más velocidad, menos giro). **Espacio** (mantenido) es el freno de mano. Con el motor apagado el vehículo no acelera.
+- **L** enciende o apaga las balizas, **K** la sirena (independientes entre sí) y **H** (mantenida) suena la bocina. Los sonidos del vehículo se generan por código (son provisorios).
+- **J** inicia o detiene la dashcam, sin relación con el motor ni con la bodycam. **B** sigue controlando la bodycam también adentro.
+- **V** recorre las vistas del vehículo sin pausar: primera persona, **dashcam** (cámara fija cerca del centro del parabrisas, mirando al frente del vehículo aunque gires la cabeza), **externa** (detrás del vehículo, con **mouse para orbitar**: si no lo movés, vuelve sola a su lugar; se acerca si hay una pared y recupera la distancia al salir), **bodycam** (solo si la llevás puesta) y **capó**. La última vista de vehículo se guarda **aparte** de la de a pie.
+- En primera persona el **mouse** mueve solo la cabeza (±130° a los costados, ±60° arriba y abajo); el cuerpo y el vehículo no giran.
+- Mirando por la dashcam se muestra el mismo estampado, con el móvil y tu nombre en la segunda línea (por ejemplo «MÓVIL 4   B. ROLDÁN   CENTINELA DASH 1»), y **REC solo si esa cámara graba**.
+- **E** baja, pero **solo con el vehículo detenido** (hasta 1 m/s): en marcha avisa «Detené el vehículo antes de bajar.». Al bajar, el motor queda apagado y con freno de mano, y **la dashcam sigue grabando la calle**.
+- **Esc** pausa también acá; al continuar se vuelve a los controles del vehículo.
+- El HUD de abajo muestra el estado del vehículo (motor, freno de mano, balizas, sirena, dashcam), el velocímetro (km/h) y las teclas útiles.
+
+Las demás teclas (M, T, Tab, Q, F) existen en el mapa pero **todavía no hacen nada**: no hay mapa, radio, objetivos ni órdenes.
 
 ## Reasignar teclas
 
@@ -57,6 +73,8 @@ Las demás teclas (M, T, Tab, Q, F y todas las del vehículo) existen en el mapa
 | Mostrar las teclas efectivas en el menú | Hecho. Probado en el editor y visto en el `.exe` |
 | WASD, mouse, V y Esc en el turno | Hecho. Probado en el editor con teclado y mouse **simulados**; no con un teclado físico |
 | E (casillero y base de carga) y B (bodycam) | Hecho. Probado en el editor con teclado **simulado** y recorrido en el `.exe` con las mismas funciones que usan las teclas (no con teclado físico) |
+| Nombre del agente en Configuración y estampado de la bodycam y la dashcam con fecha, hora, nombre y logo | Hecho. Probado en el editor (el campo se llena por código, **no escribiendo con un teclado físico**) y visto en capturas del `.exe` |
 | Reasignación interactiva («pulsá la nueva tecla») | Código escrito, **sin prueba automática**: necesita un teclado real |
 | Pantalla para reasignar | **Próximamente** (la pantalla de controles solo muestra) |
-| Teclas del vehículo y M, T, Tab, Q, F | **Todavía no hacen nada** |
+| Armería (elegir equipo), baúl, subir, I, W A S D, Espacio, L, K, H, J, V en el vehículo y E para bajar | Hecho. Probado en el editor con teclado y mouse **simulados** (física real de las ruedas); el `.exe` se recorre con las mismas funciones que usan las teclas. **Nunca probado con teclado físico ni a mano** |
+| M, T, Tab, Q, F | **Todavía no hacen nada** |

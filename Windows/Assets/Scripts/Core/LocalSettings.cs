@@ -21,12 +21,21 @@ namespace Codigo4.Core
         public bool invertY;
         public float thirdPersonDistance = 3f;
 
-        /// <summary>Efecto de lente de la bodycam (viñeta y leve distorsión de gran angular). Opcional: se puede apagar.</summary>
+        /// <summary>Efecto de lente de la bodycam y la dashcam (viñeta y leve distorsión de gran angular). Opcional: se puede apagar.</summary>
         public bool bodycamLensEffects = true;
+
+        /// <summary>
+        /// Nombre y apellido del agente, para el estampado de las cámaras («B. ROLDÁN»). Los escribe el jugador y quedan solo en
+        /// este archivo local: no se incluyen en el juego ni en el repositorio.
+        /// </summary>
+        public string agentFirstName = string.Empty;
+        public string agentLastName = string.Empty;
 
         /// <summary>Deja todo en valores válidos (un archivo editado a mano o de otra versión no rompe el juego).</summary>
         public void Sanitize()
         {
+            agentFirstName = AgentIdentity.Clean(agentFirstName);
+            agentLastName = AgentIdentity.Clean(agentLastName);
             mouseSensitivity = Finite(mouseSensitivity, 1f, MinSensitivity, MaxSensitivity);
             thirdPersonDistance = Finite(thirdPersonDistance, 3f, MinThirdPersonDistance, MaxThirdPersonDistance);
             if (!Enum.TryParse(lastOnFootView, out CameraView _)) lastOnFootView = nameof(CameraView.FirstPerson);

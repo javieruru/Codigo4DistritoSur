@@ -430,7 +430,9 @@ namespace Codigo4.Tests
             yield return ViewTo(CameraView.Bodycam);
             yield return Frames(2);
             Assert.IsTrue(host.BodycamOsdVisible);
-            StringAssert.IsMatch(@"^22:\d\d:\d\d\s+U4-0412$", host.BodycamOsdTime, "Hora del juego e identificador del agente.");
+            StringAssert.IsMatch(@"^2026-03-14 22:\d\d:\d\d -0300$", host.BodycamOsdTime, "Fecha, hora del juego y huso.");
+            Assert.AreEqual("AGENTE   CENTINELA BODY 1 U4-0412", host.BodycamOsdId, "Sin nombre cargado: «AGENTE», el equipo y la serie.");
+            Assert.IsTrue(host.BodycamOsdLogoVisible, "El logo de la marca está siempre en la esquina.");
             Assert.IsFalse(host.BodycamOsdRecVisible, "REC solo aparece si esa cámara graba.");
 
             yield return Tap(_keyboard.bKey);
@@ -493,7 +495,70 @@ namespace Codigo4.Tests
             Assert.IsTrue(Locker.IsOpen, "Al reanudar, E vuelve a funcionar.");
         }
 
+        [UnityTest]
+        public IEnumerator Con_el_nombre_cargado_el_estampado_muestra_inicial_y_apellido()
+        {
+            LocalSettingsStore.Current.agentFirstName = "Ana";
+            LocalSettingsStore.Current.agentLastName = "Prueba";
+            yield return EnterTurn();
+            yield return Equip();
+
+            yield return ViewTo(CameraView.Bodycam);
+            yield return Frames(2);
+            Assert.AreEqual("A. PRUEBA   CENTINELA BODY 1 U4-0412", Host.BodycamOsdId);
+
+            // Cambiar el nombre en Configuración se nota en el estampado siguiente, sin reiniciar.
+            LocalSettingsStore.Current.agentFirstName = "Zoe";
+            yield return Frames(2);
+            Assert.AreEqual("Z. PRUEBA   CENTINELA BODY 1 U4-0412", Host.BodycamOsdId);
+        }
+
+        [UnityTest]
+        public IEnumerator La_fecha_del_estampado_avanza_al_dia_siguiente_pasada_la_medianoche()
+        {
+            yield return EnterTurn();
+            yield return Equip();
+            yield return ViewTo(CameraView.Bodycam);
+            yield return Frames(2);
+            StringAssert.StartsWith("2026-03-14 22:", Host.BodycamOsdTime);
+
+            // Dos horas y media después: 00:45 del día siguiente.
+            GameClock.Current.Advance(2.5d * 3600d);
+            yield return Frames(2);
+            StringAssert.StartsWith("2026-03-15 00:", Host.BodycamOsdTime);
+        }
+
         // ── Configuración ──
+
+        [UnityTest]
+        public IEnumerator Configuracion_guarda_el_nombre_del_agente_y_muestra_como_se_vera_en_la_camara()
+        {
+            yield return LoadScene(SceneNames.Bootstrap);
+            Click("Btn_Configuracion");
+
+            var first = GameObject.Find("Fld_Nombre").GetComponent<InputField>();
+            var last = GameObject.Find("Fld_Apellido").GetComponent<InputField>();
+            var preview = GameObject.Find("VistaPreviaAgente").GetComponent<Text>();
+            StringAssert.EndsWith("AGENTE", preview.text, "Sin nombre cargado se ve «AGENTE».");
+            Assert.AreEqual(UnityEngine.UI.Navigation.Mode.None, first.navigation.mode, "Escribir W A S D no mueve la selección.");
+            Assert.AreEqual(AgentIdentity.MaxNameLength, first.characterLimit);
+
+            first.text = "beatriz";
+            last.text = "roldán  <x>";
+            StringAssert.EndsWith("B. ROLDÁN X", preview.text);
+
+            Click("Btn_Volver");
+            yield return null;
+
+            var saved = LocalSettingsStore.Load(LocalSettingsStore.Path);
+            Assert.AreEqual("beatriz", saved.agentFirstName);
+            Assert.AreEqual("roldán x", saved.agentLastName, "Lo que no es una letra se descarta.");
+            Assert.AreEqual("B. ROLDÁN X", AgentIdentity.StampName(saved));
+
+            // Al volver a abrir Configuración, los campos traen lo guardado.
+            Click("Btn_Configuracion");
+            Assert.AreEqual("beatriz", GameObject.Find("Fld_Nombre").GetComponent<InputField>().text);
+        }
 
         [UnityTest]
         public IEnumerator Configuracion_permite_apagar_el_efecto_de_lente_y_lo_guarda()

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d2e5d2b00ff24f4581383132934e219, type: 3}
+  m_Name: Patrullero
+  m_EditorClassIdentifier: Codigo4.Core::Codigo4.Core.VehicleDefinition
+  id: patrullero
+  displayName: Patrullero
+  callsign: "M\xF3vil 4"
+  seats: 4
+  feminine: 0
+  massKg: 1500
+  motorTorque: 1500
+  brakeTorque: 4200
+  maxSteerDegrees: 32
+  maxSpeedKmh: 150
+  suspensionSpring: 38000
+  suspensionDamper: 4200
+  suspensionDistance: 0.22
+  forwardStiffness: 1.6
+  sidewaysStiffness: 1.9
+  trunk:
+  - name: "Botiqu\xEDn de primeros auxilios"
+    quantity: 1
+  - name: Chaleco antibalas de repuesto
+    quantity: 2
+  - name: Escudo antitumulto
+    quantity: 1
+  - name: Soporte para arma larga
+    quantity: 1
+  - name: "Linterna t\xE1ctica"
+    quantity: 2
+  - name: Esposas
+    quantity: 4
+  - name: "Conos de se\xF1alizaci\xF3n"
+    quantity: 4
+  - name: Extintor
+    quantity: 1
+  - name: Tableta con el plano y los datos de la central
+    quantity: 1

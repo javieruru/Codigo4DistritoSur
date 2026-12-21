@@ -186,6 +186,59 @@ namespace Codigo4.UI
             return slider;
         }
 
+        /// <summary>
+        /// Campo de texto de una línea. Sin navegación por teclado desde adentro: W A S D son letras, no flechas. Enter termina
+        /// de escribir; Esc, como en cualquier pantalla, vuelve atrás.
+        /// </summary>
+        public static InputField TextField(string name, Transform parent, string placeholder, string value, int maxLength,
+            UnityEngine.Events.UnityAction<string> onChanged, UnityEngine.Events.UnityAction<string> onEnd = null)
+        {
+            var rect = Rect(name, parent);
+            var element = rect.gameObject.AddComponent<LayoutElement>();
+            element.preferredHeight = element.minHeight = 56;
+            element.flexibleWidth = 1;
+            var background = rect.gameObject.AddComponent<Image>();
+            background.color = Color.white;
+
+            var field = rect.gameObject.AddComponent<InputField>();
+            field.targetGraphic = background;
+            field.colors = new ColorBlock
+            {
+                normalColor = ButtonNormal,
+                highlightedColor = ButtonSelected,
+                selectedColor = ButtonSelected,
+                pressedColor = ButtonSelected,
+                disabledColor = ButtonSoon,
+                colorMultiplier = 1f,
+                fadeDuration = 0.08f,
+            };
+            field.navigation = new Navigation { mode = Navigation.Mode.None };
+            field.caretColor = Accent;
+            field.selectionColor = new Color(Accent.r, Accent.g, Accent.b, 0.35f);
+
+            var text = Label("Texto", rect, string.Empty, 28, Color.white, TextAnchor.MiddleLeft, wrap: false);
+            Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(16, 4);
+            text.rectTransform.offsetMax = new Vector2(-16, -4);
+            Object.Destroy(text.GetComponent<LayoutElement>());
+            text.color = UiKit.Text;
+
+            var hint = Label("Marcador", rect, placeholder, 28, Muted, TextAnchor.MiddleLeft, FontStyle.Italic, wrap: false);
+            Stretch(hint.rectTransform);
+            hint.rectTransform.offsetMin = new Vector2(16, 4);
+            hint.rectTransform.offsetMax = new Vector2(-16, -4);
+            Object.Destroy(hint.GetComponent<LayoutElement>());
+
+            field.textComponent = text;
+            field.placeholder = hint;
+            field.lineType = InputField.LineType.SingleLine;
+            field.characterLimit = maxLength;
+            field.SetTextWithoutNotify(value ?? string.Empty);
+            if (onChanged != null) field.onValueChanged.AddListener(onChanged);
+            if (onEnd != null) field.onEndEdit.AddListener(onEnd);
+            return field;
+        }
+
         public static Toggle Toggle(string name, Transform parent, string text, bool value, UnityEngine.Events.UnityAction<bool> onChanged)
         {
             var rect = Rect(name, parent);
